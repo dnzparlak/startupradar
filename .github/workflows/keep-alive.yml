@@ -1,0 +1,18 @@
+name: Backend Uyanik Tut (keep-alive)
+
+# Render ucretsiz katmani 15 dakika istek gelmeyince uykuya gecer ve
+# uyanmasi ~1 dakika surer. Calisma saatlerinde (07:00-21:00 TR) her
+# 10 dakikada bir ping atarak siteyi acan kisinin beklemesini azaltiyoruz.
+on:
+  schedule:
+    - cron: '*/10 4-17 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: API'ye ping at
+        run: |
+          curl -s -o /dev/null -w "Cevap kodu: %{http_code}\n" --max-time 90 \
+            https://girisimcilik-platformu.onrender.com/ || true

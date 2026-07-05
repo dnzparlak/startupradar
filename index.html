@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="tr" id="html-root">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StartupRadar — Türkiye Girişimcilik Sinyal Merkezi</title>
+<meta name="description" content="TÜBİTAK, KOSGEB, AB fonları, melek yatırımcılar ve kuluçka programlarından gelen tüm sinyalleri tek panelde izleyin." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+<style>
+/* ==========================================================================
+   STARTUPRADAR — "SİNYAL MERKEZİ" TASARIM SİSTEMİ
+
+   TASARIM KARARI: Bu site bir pazarlama sayfası değil, girişimcilerin
+   fırsatları TARADIĞI bir çalışma aracı. Bu yüzden:
+   - Büyük hero görseli / pazarlama dili YOK
+   - Kartlarla dolu ızgara YERİNE yoğun, taranabilir SATIR listesi VAR
+   - Yatay pill filtreler YERİNE sol dikey RAY navigasyonu VAR
+   - "StartupRadar" isminin kendisi tasarımın imzası: radar/sinyal motifi
+   ========================================================================== */
+
+:root {
+  /* --- PAPER (açık mod) --- */
+  --bg: #eef1ec;
+  --surface: #ffffff;
+  --surface-alt: #e4e8e0;
+  --line: #d3d9cd;
+  --ink: #10161a;
+  --ink-muted: #56605c;
+  --ink-faint: #8b948a;
+
+  /* --- RAY (her zaman koyu, mod fark etmez — sabit kimlik) --- */
+  --rail-bg: #0b120f;
+  --rail-bg-2: #111a15;
+  --rail-ink: #dfe6de;
+  --rail-ink-muted: #7c8a7f;
+  --rail-line: #1e2a22;
+
+  /* --- SİNYAL RENKLERİ --- */
+  --signal: #0e7a54;
+  --signal-strong: #0a5c3f;
+  --signal-soft: #dcefe4;
+  --alert: #b9791f;
+  --alert-soft: #f6ead2;
+  --danger: #ac3d34;
+  --danger-soft: #f5dfdc;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-full: 999px;
+  --shadow-pop: 0 20px 50px rgba(10, 16, 12, 0.16);
+  --rail-w: 76px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0c100d;
+  --surface: #121712;
+  --surface-alt: #182019;
+  --line: #232b23;
+  --ink: #e9ede7;
+  --ink-muted: #9aa599;
+  --ink-faint: #666f65;
+
+  --rail-bg: #070a08;
+  --rail-bg-2: #0c110d;
+  --rail-ink: #dfe6de;
+  --rail-ink-muted: #62705f;
+  --rail-line: #16201a;
+
+  --signal: #35c48a;
+  --signal-strong: #4ee0a4;
+  --signal-soft: rgba(53, 196, 138, 0.14);
+  --alert: #e2a34c;
+  --alert-soft: rgba(226, 163, 76, 0.14);
+  --danger: #e2726a;
+  --danger-soft: rgba(226, 114, 106, 0.14);
+  --shadow-pop: 0 20px 50px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+input { font-family: inherit; }
+img { max-width: 100%; display: block; }
+::selection { background: var(--signal); color: #fff; }
+.serif { font-family: 'IBM Plex Serif', Georgia, serif; }
+.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 22; vertical-align: middle; line-height: 1; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.skip-link {
+  position: absolute; top: -50px; left: 10px; z-index: 300; background: var(--signal); color: #fff;
+  padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; transition: top 0.15s ease;
+}
+.skip-link:focus { top: 10px; }
+
+/* ==========================================================================
+   İMZA ÖĞESİ: RADAR TARAYICI
+   Tasarımın hatırlanacağı tek cesur öğe — "StartupRadar" ismine gerçekten
+   karşılık gelen, sürekli tarayan bir radar animasyonu. Logoda ve canlı
+   durum göstergesinde kullanılıyor, başka hiçbir yerde tekrar edilmiyor.
+   ========================================================================== */
+.radar-mark { position: relative; width: 30px; height: 30px; border-radius: 50%; background: var(--rail-bg-2); border: 1px solid var(--rail-line); overflow: hidden; flex-shrink: 0; }
+.radar-mark::before, .radar-mark::after {
+  content: ""; position: absolute; border: 1px solid var(--signal); border-radius: 50%; opacity: 0.35;
+}
+.radar-mark::before { inset: 5px; }
+.radar-mark::after { inset: 10px; }
+.radar-sweep {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 260deg, rgba(53,196,138,0.85) 300deg, transparent 340deg);
+  animation: sweep 3.2s linear infinite;
+}
+.radar-dot { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--signal-strong, var(--signal)); top: 9px; left: 16px; box-shadow: 0 0 4px var(--signal); }
+@keyframes sweep { to { transform: rotate(360deg); } }
+
+/* ==========================================================================
+   APP SHELL — sol ray + ana içerik
+   ========================================================================== */
+.app-shell { display: flex; min-height: 100vh; }
+
+/* --- SOL RAY (masaüstünde dikey, mobilde alt bar) --- */
+.rail {
+  width: var(--rail-w); flex-shrink: 0; background: var(--rail-bg); color: var(--rail-ink);
+  display: none; flex-direction: column; align-items: center;
+  padding: 18px 0; position: sticky; top: 0; height: 100vh; z-index: 60;
+  border-right: 1px solid var(--rail-line);
+}
+@media (min-width: 900px) { .rail { display: flex; } }
+.rail-logo { margin-bottom: 30px; }
+.rail-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; width: 100%; align-items: center; }
+.rail-btn {
+  width: 46px; height: 46px; border-radius: var(--radius-md); border: none; background: transparent;
+  color: var(--rail-ink-muted); display: flex; align-items: center; justify-content: center; position: relative;
+  transition: all 0.15s ease;
+}
+.rail-btn .material-symbols-outlined { font-size: 22px; }
+.rail-btn:hover { background: var(--rail-bg-2); color: var(--rail-ink); }
+.rail-btn.active { background: var(--signal-soft); color: var(--signal); }
+[data-theme="dark"] .rail-btn.active { background: rgba(53,196,138,0.16); }
+.rail-btn .rail-tip {
+  position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+  background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 6px;
+  white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.12s ease; z-index: 80;
+}
+.rail-btn:hover .rail-tip { opacity: 1; }
+.rail-btn .rail-badge {
+  position: absolute; top: 4px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--alert);
+  border: 1.5px solid var(--rail-bg);
+}
+.rail-bottom { display: flex; flex-direction: column; gap: 6px; align-items: center; width: 100%; }
+.rail-divider { width: 30px; height: 1px; background: var(--rail-line); margin: 10px 0; }
+.rail-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--signal), #1f9d63);
+  color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+
+/* --- ANA ALAN --- */
+.main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px; width: 100%; }
+@media (min-width: 900px) { .wrap { padding: 0 36px; } }
+
+/* --- ÜST DURUM ÇUBUĞU --- */
+.status-bar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.status-inner { display: flex; align-items: center; gap: 16px; height: 64px; }
+.status-live { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.live-pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); position: relative; }
+.live-pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--signal); animation: livepulse 1.8s ease-out infinite; }
+.live-pulse.fallback { background: var(--alert); }
+.live-pulse.fallback::after { border-color: var(--alert); animation: none; }
+#statusLiveLabel.fallback-label { color: var(--alert); }
+@keyframes livepulse { 0% { opacity: 0.7; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2); } }
+.status-live span.txt { font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-muted); white-space: nowrap; }
+.status-live span.txt b { color: var(--ink); font-weight: 700; }
+
+.status-search { flex: 1; display: flex; align-items: center; gap: 8px; max-width: 420px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; }
+.status-search input { border: none; outline: none; background: transparent; width: 100%; font-size: 13.5px; color: var(--ink); }
+.status-search .material-symbols-outlined { font-size: 18px; color: var(--ink-faint); }
+.search-clear-btn { border: none; background: none; color: var(--ink-faint); display: none; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; }
+.search-clear-btn.show { display: flex; }
+.search-clear-btn:hover { color: var(--danger); }
+.kbd { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-faint); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
+
+.status-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
+.sbtn {
+  width: 36px; height: 36px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink-muted); display: flex; align-items: center; justify-content: center; position: relative;
+}
+.sbtn:hover { border-color: var(--signal); color: var(--signal); }
+.sbtn .material-symbols-outlined { font-size: 19px; }
+.sbtn .dot-badge { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--alert); border: 2px solid var(--bg); }
+.lang-switch { display: flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.lang-switch button { border: none; background: var(--surface); color: var(--ink-muted); padding: 0 10px; height: 36px; font-size: 11px; font-weight: 700; }
+.lang-switch button.active { background: var(--ink); color: var(--bg); }
+.btn-signal { background: var(--signal); color: #fff; border: none; border-radius: var(--radius-sm); padding: 0 16px; height: 36px; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.btn-signal:hover { background: var(--signal-strong); }
+
+/* --- YENİ SİNYAL ÇUBUĞU --- */
+.pulse-banner { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; background: var(--signal); }
+.pulse-banner.show { max-height: 50px; }
+.pulse-inner { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 18px; color: #fff; font-size: 12.5px; font-weight: 600; flex-wrap: wrap; }
+.pulse-inner button.refresh { background: rgba(255,255,255,0.2); border: none; color: #fff; border-radius: var(--radius-sm); padding: 5px 12px; font-size: 11.5px; font-weight: 700; }
+.pulse-inner button.dismiss { background: none; border: none; color: rgba(255,255,255,0.75); }
+
+/* ==========================================================================
+   İÇERİK ALANI
+   ========================================================================== */
+.content-pad { padding: 28px 0 60px; }
+
+/* --- BUGÜNÜN BRİFİNGİ (öne çıkanlar) --- */
+.briefing-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+.briefing-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--signal); }
+.briefing-eyebrow::before { content: "◆ "; }
+.briefing-scan { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--ink-faint); }
+
+.briefing-grid { display: grid; grid-template-columns: 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 40px; }
+@media (min-width: 860px) { .briefing-grid { grid-template-columns: 1.35fr 1fr; } }
+
+.lead-story { background: var(--surface); padding: 26px; display: flex; flex-direction: column; gap: 14px; cursor: pointer; transition: background 0.15s ease; }
+.lead-story:hover { background: var(--surface-alt); }
+.lead-meta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tag-chip { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
+.tag-chip.signal-new { background: var(--signal-soft); color: var(--signal); }
+.tag-chip.signal-week { background: var(--alert-soft); color: var(--alert); }
+.lead-story h2 { margin: 0; font-size: 25px; line-height: 1.28; font-weight: 500; letter-spacing: -0.01em; }
+.lead-story .excerpt-src { font-size: 12px; color: var(--ink-muted); }
+.lead-story .go { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--signal); margin-top: auto; }
+
+.side-stories { background: var(--surface); display: flex; flex-direction: column; }
+.side-story { padding: 18px 22px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background 0.15s ease; display: flex; flex-direction: column; gap: 8px; }
+.side-story:last-child { border-bottom: none; }
+.side-story:hover { background: var(--surface-alt); }
+.side-story h3 { margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.4; font-family: 'IBM Plex Serif', serif; }
+.side-story .meta { font-size: 10.5px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; display: flex; gap: 8px; align-items: center; }
+
+/* --- SEKMELER (kategori geçişi — pill değil, alt çizgi editoryal sekme) --- */
+.tab-row { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 4px; overflow-x: auto; scrollbar-width: none; }
+.tab-row::-webkit-scrollbar { display: none; }
+.tab {
+  flex-shrink: 0; background: none; border: none; padding: 12px 16px 13px; font-size: 13px; font-weight: 600;
+  color: var(--ink-faint); position: relative; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+}
+.tab .material-symbols-outlined { font-size: 16px; }
+.tab .count { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-faint); }
+.tab::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px; background: transparent; border-radius: 2px 2px 0 0; transition: background 0.15s ease; }
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); }
+.tab.active::after { background: var(--signal); }
+
+.feed-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+.feed-count-txt { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-faint); }
+.density-toggle { display: flex; gap: 3px; background: var(--surface-alt); border-radius: var(--radius-sm); padding: 3px; }
+.density-toggle button { border: none; background: transparent; width: 28px; height: 26px; border-radius: 5px; color: var(--ink-faint); display: flex; align-items: center; justify-content: center; }
+.density-toggle button.active { background: var(--surface); color: var(--signal); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.density-toggle .material-symbols-outlined { font-size: 16px; }
+
+/* --- SATIR LİSTESİ (asıl feed — kart değil, brifing satırı) --- */
+.row-feed { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface); }
+.feed-row {
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: center;
+  padding: 15px 18px; border-bottom: 1px solid var(--line); cursor: pointer; position: relative;
+  transition: background 0.12s ease; opacity: 0; transform: translateX(-6px);
+}
+.feed-row.in-view { opacity: 1; transform: translateX(0); transition: opacity 0.35s ease, transform 0.35s ease, background 0.12s ease; }
+.feed-row:last-child { border-bottom: none; }
+.feed-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: transparent; transition: background 0.15s ease; }
+.feed-row:hover { background: var(--surface-alt); }
+.feed-row:hover::before { background: var(--signal); }
+
+.row-date { font-family: 'IBM Plex Mono', monospace; text-align: center; line-height: 1.15; }
+.row-date .d { font-size: 19px; font-weight: 600; color: var(--ink); display: block; }
+.row-date .m { font-size: 9.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.row-body { min-width: 0; }
+.row-src-line { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+.row-src-dot { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
+.row-src-name { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.03em; color: var(--ink-muted); text-transform: uppercase; }
+.row-title { font-family: 'IBM Plex Serif', serif; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--ink); margin: 0; }
+.row-feed.compact .row-title { font-size: 13.5px; }
+.row-feed.compact .feed-row { padding: 10px 18px; }
+.row-feed.compact .row-date .d { font-size: 15px; }
+
+.row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.row-tag { font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.row-star { width: 30px; height: 30px; border-radius: var(--radius-sm); border: none; background: transparent; color: var(--ink-faint); display: flex; align-items: center; justify-content: center; }
+.row-star:hover { background: var(--surface-alt); color: var(--alert); }
+.row-star.active { color: var(--alert); }
+.row-star.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+.row-star .material-symbols-outlined { font-size: 18px; }
+.row-arrow { color: var(--ink-faint); font-size: 18px; display: none; }
+@media (min-width: 700px) { .row-arrow { display: block; } }
+
+@media (max-width: 560px) {
+  .feed-row { grid-template-columns: 44px 1fr auto; gap: 10px; padding: 12px 14px; }
+  .row-tag { display: none; }
+}
+
+.feed-empty { text-align: center; padding: 70px 20px; color: var(--ink-faint); }
+.feed-empty .material-symbols-outlined { font-size: 34px; opacity: 0.5; margin-bottom: 10px; }
+.feed-empty p { font-size: 13.5px; margin: 0; }
+
+.loader-row { display: flex; justify-content: center; gap: 10px; align-items: center; padding: 26px 0; color: var(--ink-faint); font-size: 12.5px; font-family: 'IBM Plex Mono', monospace; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--signal); animation: sp 0.7s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+
+/* skeleton */
+.skel-row { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 15px 18px; border-bottom: 1px solid var(--line); align-items: center; }
+.sk { background: linear-gradient(90deg, var(--surface-alt) 25%, var(--line) 37%, var(--surface-alt) 63%); background-size: 400% 100%; animation: shim 1.3s ease infinite; border-radius: 4px; }
+@keyframes shim { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+/* ==========================================================================
+   YAN PANEL (sadece geniş ekran, kontrol paneli mantığında)
+   ========================================================================== */
+.layout-2col { display: flex; align-items: flex-start; gap: 28px; }
+.col-main { flex: 1; min-width: 0; }
+.col-side { width: 268px; flex-shrink: 0; display: none; position: sticky; top: 78px; }
+@media (min-width: 1180px) { .col-side { display: block; } }
+
+.side-panel { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); margin-bottom: 16px; overflow: hidden; }
+.side-panel-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+.side-panel-head h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); font-family: 'IBM Plex Mono', monospace; }
+.side-panel-body { padding: 14px 16px; }
+
+.scan-stat-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 12.5px; }
+.scan-stat-row .lbl { color: var(--ink-muted); }
+.scan-stat-row .val { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--ink); }
+
+.mini-src-list { display: flex; flex-direction: column; gap: 9px; }
+.mini-src { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.mini-src .row-src-dot { width: 8px; height: 8px; border-radius: 2px; }
+.mini-src .nm { flex: 1; color: var(--ink-muted); font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; }
+.mini-src .ct { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--ink-faint); }
+
+.cta-panel { background: var(--rail-bg); color: var(--rail-ink); border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px; }
+.cta-panel h4 { margin: 0 0 6px; font-size: 14px; font-family: 'IBM Plex Serif', serif; font-weight: 500; }
+.cta-panel p { margin: 0 0 14px; font-size: 12px; color: var(--rail-ink-muted); line-height: 1.5; }
+.cta-panel button { width: 100%; background: var(--signal); color: #fff; border: none; border-radius: var(--radius-sm); padding: 10px; font-weight: 600; font-size: 12.5px; }
+
+.profile-mini { display: flex; align-items: center; gap: 10px; }
+.profile-mini .rail-avatar { width: 38px; height: 38px; font-size: 13px; }
+.profile-mini .nm { font-size: 13px; font-weight: 700; }
+.profile-mini .em { font-size: 11px; color: var(--ink-faint); }
+.profile-mini-stats { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.profile-mini-stats div { flex: 1; }
+.profile-mini-stats .num { font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 700; display: block; }
+.profile-mini-stats .lbl { font-size: 9.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ==========================================================================
+   DROPDOWN'LAR (bildirim / profil)
+   ========================================================================== */
+.dropdown-wrap { position: relative; }
+.dropdown-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; width: 320px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-pop); padding: 8px;
+  z-index: 150; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all 0.15s ease;
+}
+.dropdown-panel.open { opacity: 1; visibility: visible; transform: translateY(0); }
+.dd-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.dd-head h4 { margin: 0; font-size: 12.5px; font-weight: 700; }
+.dd-head button { font-size: 10.5px; font-weight: 700; color: var(--signal); background: none; border: none; }
+.notif-row { display: flex; gap: 9px; padding: 9px 10px; border-radius: 8px; }
+.notif-row:hover { background: var(--surface-alt); }
+.notif-row .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); margin-top: 6px; flex-shrink: 0; }
+.notif-row .dot.read { background: transparent; }
+.notif-row .t { font-size: 12px; font-weight: 500; line-height: 1.4; margin: 0 0 2px; }
+.notif-row .tm { font-size: 10px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; }
+.menu-row { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; width: 100%; text-align: left; border: none; background: none; color: var(--ink); }
+.menu-row:hover { background: var(--surface-alt); }
+.menu-row .material-symbols-outlined { font-size: 17px; color: var(--ink-muted); }
+.menu-row.danger { color: var(--danger); }
+.menu-row.danger .material-symbols-outlined { color: var(--danger); }
+.menu-sep { height: 1px; background: var(--line); margin: 5px 6px; }
+
+/* ==========================================================================
+   MODAL (Giriş / Kayıt)
+   ========================================================================== */
+.modal-overlay { position: fixed; inset: 0; background: rgba(8,12,9,0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 20px; opacity: 0; visibility: hidden; transition: opacity 0.2s ease; }
+.modal-overlay.open { opacity: 1; visibility: visible; }
+.modal-card { background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-pop); width: 100%; max-width: 380px; padding: 28px; position: relative; transform: translateY(10px) scale(0.98); transition: transform 0.2s ease; border: 1px solid var(--line); }
+.modal-overlay.open .modal-card { transform: translateY(0) scale(1); }
+.modal-close { position: absolute; top: 14px; right: 14px; background: none; border: none; color: var(--ink-faint); }
+.modal-tabs { display: flex; gap: 4px; background: var(--surface-alt); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 20px; }
+.modal-tabs button { flex: 1; border: none; background: transparent; padding: 8px; border-radius: 5px; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); }
+.modal-tabs button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.modal-card h2 { font-family: 'IBM Plex Serif', serif; font-size: 20px; margin: 0 0 5px; font-weight: 500; }
+.modal-card .sub { font-size: 12.5px; color: var(--ink-muted); margin: 0 0 20px; line-height: 1.5; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-faint); margin-bottom: 5px; }
+.field input { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 13.5px; outline: none; }
+.field input:focus { border-color: var(--signal); }
+.modal-submit { width: 100%; margin-top: 4px; padding: 12px; }
+.modal-note { font-size: 10.5px; color: var(--ink-faint); text-align: center; margin-top: 14px; line-height: 1.5; }
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+footer { background: var(--rail-bg); color: var(--rail-ink-muted); padding: 46px 0 22px; margin-top: 40px; border-top: 1px solid var(--rail-line); }
+.footer-top { display: flex; flex-wrap: wrap; gap: 30px; justify-content: space-between; margin-bottom: 30px; }
+.footer-brand-line { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.footer-brand-line span { font-weight: 700; color: var(--rail-ink); font-size: 15px; font-family: 'IBM Plex Serif', serif; }
+.footer-top p.d { font-size: 12px; max-width: 260px; line-height: 1.6; }
+.footer-cols { display: flex; gap: 40px; flex-wrap: wrap; }
+.footer-col h5 { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rail-ink); margin: 0 0 12px; font-family: 'IBM Plex Mono', monospace; }
+.footer-col a { display: block; font-size: 12px; margin-bottom: 9px; }
+.footer-col a:hover { color: var(--rail-ink); }
+.footer-bottom { border-top: 1px solid var(--rail-line); padding-top: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+
+/* ==========================================================================
+   MOBİL ALT ÇUBUK
+   ========================================================================== */
+.mobile-bar { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 90; background: var(--rail-bg); border-top: 1px solid var(--rail-line); height: 58px; }
+@media (min-width: 900px) { .mobile-bar { display: none; } }
+.mobile-bar button { flex: 1; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--rail-ink-muted); font-size: 9.5px; font-weight: 600; }
+.mobile-bar button.active { color: var(--signal); }
+
+/* --- MOBİL KATEGORİ PANELİ (alttan açılan sayfa) --- */
+.sheet-overlay { position: fixed; inset: 0; background: rgba(8,12,9,0.5); z-index: 210; opacity: 0; visibility: hidden; transition: opacity 0.2s ease; }
+.sheet-overlay.open { opacity: 1; visibility: visible; }
+.sheet-panel {
+  position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 18px 18px 0 0;
+  padding: 8px 8px 26px; transform: translateY(100%); transition: transform 0.25s ease; max-height: 70vh; overflow-y: auto;
+}
+.sheet-overlay.open .sheet-panel { transform: translateY(0); }
+.sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 8px auto 14px; }
+.sheet-title { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; padding: 0 14px 10px; }
+.sheet-item { display: flex; align-items: center; gap: 12px; width: 100%; border: none; background: none; padding: 13px 16px; font-size: 14.5px; font-weight: 600; color: var(--ink); border-radius: 10px; text-align: left; }
+.sheet-item:active, .sheet-item.active { background: var(--surface-alt); color: var(--signal); }
+.sheet-item .material-symbols-outlined { font-size: 20px; color: var(--ink-muted); }
+.sheet-item.active .material-symbols-outlined { color: var(--signal); }
+.sheet-item .count { margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-faint); }
+
+/* --- DETAY PANELİ (sağdan kayan drawer) --- */
+.drawer-overlay { position: fixed; inset: 0; background: rgba(8,12,9,0.4); z-index: 220; opacity: 0; visibility: hidden; transition: opacity 0.2s ease; }
+.drawer-overlay.open { opacity: 1; visibility: visible; }
+.drawer-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 440px; background: var(--surface);
+  box-shadow: var(--shadow-pop); transform: translateX(100%); transition: transform 0.28s ease;
+  display: flex; flex-direction: column; overflow-y: auto;
+}
+.drawer-overlay.open .drawer-panel { transform: translateX(0); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 2; }
+.drawer-head span { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); }
+.drawer-close { border: none; background: var(--surface-alt); width: 32px; height: 32px; border-radius: var(--radius-sm); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; }
+.drawer-body { padding: 24px 22px; flex: 1; }
+.drawer-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.drawer-title { font-family: 'IBM Plex Serif', serif; font-size: 23px; font-weight: 500; line-height: 1.35; margin: 0 0 18px; }
+.drawer-meta-list { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); margin-bottom: 22px; }
+.drawer-meta-row { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.drawer-meta-row .k { color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+.drawer-meta-row .v { color: var(--ink); font-weight: 600; text-align: right; }
+.drawer-actions { display: flex; gap: 10px; }
+.drawer-actions .primary { flex: 1; background: var(--signal); color: #fff; border: none; border-radius: var(--radius-sm); padding: 13px; font-weight: 700; font-size: 13.5px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.drawer-actions .primary:hover { background: var(--signal-strong); }
+.drawer-actions .secondary { width: 46px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-sm); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; }
+.drawer-actions .secondary.active { color: var(--alert); border-color: var(--alert); }
+.drawer-actions .secondary.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+.drawer-note { margin-top: 22px; padding: 14px 16px; background: var(--surface-alt); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--ink-muted); line-height: 1.6; display: flex; gap: 9px; }
+.drawer-note .material-symbols-outlined { font-size: 17px; color: var(--ink-faint); flex-shrink: 0; }
+body { padding-bottom: 58px; }
+@media (min-width: 900px) { body { padding-bottom: 0; } }
+</style>
+</head>
+<body>
+<a href="#mainContentAnchor" class="skip-link" data-i18n="skip_link">İçeriğe geç</a>
+<div class="app-shell">
+
+  <!-- ============================================================ SOL RAY ============================================================ -->
+  <nav class="rail">
+    <div class="rail-logo">
+      <div class="radar-mark"><div class="radar-sweep"></div><div class="radar-dot"></div></div>
+    </div>
+    <div class="rail-nav" id="railNav">
+      <button class="rail-btn active" data-cat="all" aria-label="Tüm sinyaller"><span class="material-symbols-outlined">radar</span><span class="rail-tip" data-i18n="cat_all">Tümü</span></button>
+      <button class="rail-btn" data-cat="ulusal" aria-label="Ulusal fonlar"><span class="material-symbols-outlined">account_balance</span><span class="rail-tip" data-i18n="cat_ulusal">Ulusal Fonlar</span></button>
+      <button class="rail-btn" data-cat="uluslararasi" aria-label="Uluslararası fonlar"><span class="material-symbols-outlined">public</span><span class="rail-tip" data-i18n="cat_uluslararasi">Uluslararası Fonlar</span></button>
+      <button class="rail-btn" data-cat="yatirim" aria-label="Yatırım ağları"><span class="material-symbols-outlined">trending_up</span><span class="rail-tip" data-i18n="cat_yatirim">Yatırım Ağları</span></button>
+      <button class="rail-btn" data-cat="kulucka" aria-label="Kuluçka"><span class="material-symbols-outlined">spa</span><span class="rail-tip" data-i18n="cat_kulucka">Hızlandırma &amp; Kuluçka</span></button>
+      <button class="rail-btn" data-cat="haber" aria-label="Haberler"><span class="material-symbols-outlined">newspaper</span><span class="rail-tip" data-i18n="cat_haber">Haberler</span></button>
+      <button class="rail-btn" data-cat="favorites" aria-label="Favoriler" id="railFavBtn"><span class="material-symbols-outlined">star</span><span class="rail-tip" data-i18n="cat_favorites">Favorilerim</span></button>
+    </div>
+    <div class="rail-bottom">
+      <button class="rail-btn" id="themeToggleBtn" aria-label="Tema"><span class="material-symbols-outlined" id="themeIcon">dark_mode</span><span class="rail-tip" data-i18n="tip_theme">Tema Değiştir</span></button>
+      <div class="rail-divider"></div>
+      <button class="rail-btn" id="loginTriggerBtnRail" aria-label="Giriş yap"><span class="material-symbols-outlined">login</span><span class="rail-tip" data-i18n="nav_login">Giriş Yap</span></button>
+      <button class="rail-avatar" id="railAvatarBtn" style="display:none;" aria-label="Profil">?</button>
+    </div>
+  </nav>
+
+  <!-- ============================================================ ANA ALAN ============================================================ -->
+  <div class="main-area">
+
+    <div class="pulse-banner" id="notifyBanner">
+      <div class="pulse-inner">
+        <span class="material-symbols-outlined" style="font-size:17px;">sensors</span>
+        <span id="notifyBannerText" data-i18n="notify_new">Yeni sinyal tespit edildi</span>
+        <button class="refresh" id="notifyRefreshBtn" data-i18n="notify_refresh">Şimdi Yenile</button>
+        <button class="dismiss" id="notifyDismissBtn"><span class="material-symbols-outlined" style="font-size:16px;">close</span></button>
+      </div>
+    </div>
+
+    <header class="status-bar">
+      <div class="wrap status-inner">
+        <div class="status-live" id="statusLiveBlock">
+          <span class="live-pulse" id="livePulseDot"></span>
+          <span class="txt"><b id="statusLiveLabel" data-i18n="status_live">CANLI</b> · <span id="statSourceCount">7</span> <span data-i18n="status_sources">kaynak</span> · <span id="statScanTime">—</span></span>
+        </div>
+        <div class="status-search">
+          <span class="material-symbols-outlined">search</span>
+          <input type="text" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="Fon, etkinlik veya haber ara..." aria-label="Ara" />
+          <button id="searchClearBtn" class="search-clear-btn" aria-label="Aramayı temizle"><span class="material-symbols-outlined" style="font-size:16px;">close</span></button>
+          <span class="kbd" id="searchKbdHint">⌘K</span>
+        </div>
+        <div class="status-actions">
+          <div class="lang-switch">
+            <button type="button" data-lang="tr" class="active">TR</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <div class="dropdown-wrap">
+            <button class="sbtn" id="notifBtn" aria-label="Bildirimler"><span class="material-symbols-outlined">notifications</span><span class="dot-badge" id="notifBadgeDot" style="display:none;"></span></button>
+            <div class="dropdown-panel" id="notifPanel">
+              <div class="dd-head"><h4 data-i18n="notif_title">Bildirimler</h4><button id="markAllReadBtn" data-i18n="notif_mark_read">Tümünü okundu işaretle</button></div>
+              <div id="notifList"></div>
+            </div>
+          </div>
+          <button class="btn-signal" id="loginTriggerBtn" data-i18n="nav_login">Giriş Yap</button>
+          <div class="dropdown-wrap" id="profileWrap" style="display:none;">
+            <button class="rail-avatar" id="profileChipBtn" style="width:36px;height:36px;font-size:12px;" aria-label="Profil">?</button>
+            <div class="dropdown-panel" id="profilePanel">
+              <div class="dd-head"><h4 id="profilePanelName">Kullanıcı</h4></div>
+              <button class="menu-row" id="menuFavorites"><span class="material-symbols-outlined">star</span><span data-i18n="menu_favorites">Favorilerim</span></button>
+              <div class="menu-sep"></div>
+              <button class="menu-row danger" id="logoutBtn"><span class="material-symbols-outlined">logout</span><span data-i18n="menu_logout">Çıkış Yap</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap content-pad" id="mainContentAnchor">
+
+      <!-- BUGÜNÜN BRİFİNGİ -->
+      <div class="briefing-head">
+        <span class="briefing-eyebrow" data-i18n="briefing_eyebrow">Bugünün Brifingi</span>
+        <span class="briefing-scan" id="briefingScanTxt"></span>
+      </div>
+      <div class="briefing-grid" id="briefingGrid"></div>
+
+      <div class="layout-2col">
+        <div class="col-main">
+          <div class="tab-row" id="tabRow">
+            <button class="tab active" data-cat="all"><span data-i18n="cat_all">Tümü</span><span class="count" id="cnt-all"></span></button>
+            <button class="tab" data-cat="ulusal"><span class="material-symbols-outlined">account_balance</span><span data-i18n="cat_ulusal">Ulusal Fonlar</span><span class="count" id="cnt-ulusal"></span></button>
+            <button class="tab" data-cat="uluslararasi"><span class="material-symbols-outlined">public</span><span data-i18n="cat_uluslararasi">Uluslararası Fonlar</span><span class="count" id="cnt-uluslararasi"></span></button>
+            <button class="tab" data-cat="yatirim"><span class="material-symbols-outlined">trending_up</span><span data-i18n="cat_yatirim">Yatırım Ağları</span><span class="count" id="cnt-yatirim"></span></button>
+            <button class="tab" data-cat="kulucka"><span class="material-symbols-outlined">spa</span><span data-i18n="cat_kulucka">Hızlandırma &amp; Kuluçka</span><span class="count" id="cnt-kulucka"></span></button>
+            <button class="tab" data-cat="haber"><span class="material-symbols-outlined">newspaper</span><span data-i18n="cat_haber">Haberler</span><span class="count" id="cnt-haber"></span></button>
+            <button class="tab" data-cat="favorites"><span class="material-symbols-outlined">star</span><span data-i18n="cat_favorites">Favorilerim</span><span class="count" id="cnt-favorites"></span></button>
+          </div>
+
+          <div class="feed-toolbar">
+            <span class="feed-count-txt" id="feedCount" aria-live="polite"></span>
+            <div class="density-toggle">
+              <button class="active" data-density="normal" aria-label="Normal görünüm"><span class="material-symbols-outlined">density_medium</span></button>
+              <button data-density="compact" aria-label="Sıkışık görünüm"><span class="material-symbols-outlined">density_small</span></button>
+            </div>
+          </div>
+
+          <div class="row-feed" id="rowFeed" aria-live="polite" aria-atomic="false"></div>
+          <div id="feedEmpty" class="feed-empty" style="display:none;">
+            <span class="material-symbols-outlined">satellite_alt</span>
+            <p data-i18n="feed_empty">Bu kategoride sinyal bulunamadı.</p>
+          </div>
+          <div class="loader-row" id="loaderRow" style="display:none;"><span class="spin"></span><span data-i18n="loading_more">Daha fazla taranıyor...</span></div>
+          <div id="scrollSentinel"></div>
+        </div>
+
+        <aside class="col-side">
+          <div id="profileArea"></div>
+
+          <div class="side-panel">
+            <div class="side-panel-head"><h4 data-i18n="side_scan_status">Tarama Durumu</h4></div>
+            <div class="side-panel-body">
+              <div class="scan-stat-row"><span class="lbl" data-i18n="side_total">Toplam Sinyal</span><span class="val" id="sideTotalStat">—</span></div>
+              <div class="scan-stat-row"><span class="lbl" data-i18n="side_today">Bugün Eklenen</span><span class="val" id="sideTodayStat">—</span></div>
+              <div class="scan-stat-row"><span class="lbl" data-i18n="side_saved">Kaydedilen</span><span class="val" id="sideSavedStat">0</span></div>
+            </div>
+          </div>
+
+          <div class="side-panel">
+            <div class="side-panel-head"><h4 data-i18n="side_sources">Kaynak Dağılımı</h4></div>
+            <div class="side-panel-body"><div class="mini-src-list" id="sourceDistribution"></div></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand-line">
+              <div class="radar-mark" style="width:24px;height:24px;"><div class="radar-sweep"></div><div class="radar-dot" style="top:7px;left:13px;"></div></div>
+              <span>StartupRadar</span>
+            </div>
+            <p class="d" data-i18n="footer_desc">Türkiye ve global girişimcilik ekosistemindeki fon, etkinlik ve haber sinyallerini otomatik olarak tarayıp tek panelde toplar.</p>
+          </div>
+          <div class="footer-cols">
+            <div class="footer-col">
+              <h5 data-i18n="footer_col1">Kurumsal</h5>
+              <a href="#" id="footerAboutLink" data-i18n="footer_l1">Hakkımızda</a>
+              <a href="#" id="footerMethodLink" data-i18n="footer_l2">Metodoloji</a>
+              <a href="mailto:merhaba@startupradar.tr" data-i18n="footer_l3">İletişim</a>
+            </div>
+            <div class="footer-col">
+              <h5 data-i18n="footer_col2">Kategoriler</h5>
+              <a href="#" data-i18n="cat_ulusal">Ulusal Fonlar</a>
+              <a href="#" data-i18n="cat_uluslararasi">Uluslararası Fonlar</a>
+              <a href="#" data-i18n="cat_yatirim">Yatırım Ağları</a>
+            </div>
+            <div class="footer-col">
+              <h5 data-i18n="footer_col3">Kaynaklar</h5>
+              <a href="#">TÜBİTAK</a>
+              <a href="#">KOSGEB</a>
+              <a href="#">Webrazzi</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span data-i18n="footer_copy">© 2026 STARTUPRADAR — TÜM HAKLARI SAKLIDIR</span>
+          <span id="footerScanStamp">—</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================================================ MOBİL ALT ÇUBUK ============================================================ -->
+<nav class="mobile-bar">
+  <button class="active" data-cat="all" id="mobAllBtn"><span class="material-symbols-outlined">radar</span><span data-i18n="cat_all">Tümü</span></button>
+  <button id="mobCategoriesBtn"><span class="material-symbols-outlined">tune</span><span data-i18n="mob_categories">Kategoriler</span></button>
+  <button data-cat="favorites" id="mobFavBtn"><span class="material-symbols-outlined">star</span><span data-i18n="cat_favorites">Favoriler</span></button>
+  <button id="mobNotifBtn"><span class="material-symbols-outlined">notifications</span><span data-i18n="notif_title">Bildirim</span></button>
+  <button id="mobProfileBtn"><span class="material-symbols-outlined">person</span><span data-i18n="menu_profile">Profil</span></button>
+</nav>
+
+<!-- Mobil kategori paneli (bottom sheet) — TÜM kategorilere erişim için -->
+<div class="sheet-overlay" id="categorySheet">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" data-i18n="mob_choose_category">Kategori Seç</div>
+    <button class="sheet-item" data-cat="all"><span class="material-symbols-outlined">radar</span><span data-i18n="cat_all">Tümü</span><span class="count" id="sheet-cnt-all"></span></button>
+    <button class="sheet-item" data-cat="ulusal"><span class="material-symbols-outlined">account_balance</span><span data-i18n="cat_ulusal">Ulusal Fonlar</span><span class="count" id="sheet-cnt-ulusal"></span></button>
+    <button class="sheet-item" data-cat="uluslararasi"><span class="material-symbols-outlined">public</span><span data-i18n="cat_uluslararasi">Uluslararası Fonlar</span><span class="count" id="sheet-cnt-uluslararasi"></span></button>
+    <button class="sheet-item" data-cat="yatirim"><span class="material-symbols-outlined">trending_up</span><span data-i18n="cat_yatirim">Yatırım Ağları</span><span class="count" id="sheet-cnt-yatirim"></span></button>
+    <button class="sheet-item" data-cat="kulucka"><span class="material-symbols-outlined">spa</span><span data-i18n="cat_kulucka">Hızlandırma &amp; Kuluçka</span><span class="count" id="sheet-cnt-kulucka"></span></button>
+    <button class="sheet-item" data-cat="haber"><span class="material-symbols-outlined">newspaper</span><span data-i18n="cat_haber">Haberler</span><span class="count" id="sheet-cnt-haber"></span></button>
+  </div>
+</div>
+
+<!-- ============================================================ DETAY PANELİ ============================================================ -->
+<div class="drawer-overlay" id="detailDrawer">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <span data-i18n="drawer_eyebrow">Sinyal Detayı</span>
+      <button class="drawer-close" id="drawerCloseBtn" aria-label="Kapat"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<!-- ============================================================ HAKKIMIZDA / METODOLOJİ MODALI ============================================================ -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal-card" style="max-width:460px;">
+    <button class="modal-close" id="infoModalClose"><span class="material-symbols-outlined">close</span></button>
+    <h2 id="infoModalTitle" class="serif">Hakkımızda</h2>
+    <div id="infoModalBody" style="font-size:13.5px;line-height:1.7;color:var(--ink-muted);"></div>
+  </div>
+</div>
+
+<!-- ============================================================ AUTH MODAL ============================================================ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-card">
+    <button class="modal-close" id="authModalClose"><span class="material-symbols-outlined">close</span></button>
+    <div class="modal-tabs">
+      <button type="button" class="active" data-tab="login" data-i18n="tab_login">Giriş Yap</button>
+      <button type="button" data-tab="register" data-i18n="tab_register">Kayıt Ol</button>
+    </div>
+    <h2 id="authTitle" data-i18n="auth_title_login">Tekrar Hoş Geldin</h2>
+    <p class="sub" id="authSub" data-i18n="auth_sub_login">Favori sinyallerine ve kişisel panele erişmek için giriş yap.</p>
+    <form id="authForm">
+      <div id="authErrorBox" style="display:none;background:var(--danger-soft);color:var(--danger);border-radius:var(--radius-sm);padding:10px 12px;font-size:12.5px;font-weight:600;margin-bottom:14px;"></div>
+      <div class="field" id="nameField" style="display:none;">
+        <label data-i18n="field_name">Ad Soyad</label>
+        <input type="text" id="nameInput" placeholder="Ada Lovelace" />
+      </div>
+      <div class="field">
+        <label data-i18n="field_email">E-posta</label>
+        <input type="email" id="emailInput" placeholder="ornek@eposta.com" required />
+      </div>
+      <div class="field">
+        <label data-i18n="field_password">Parola</label>
+        <input type="password" id="passwordInput" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn-signal modal-submit" id="authSubmitBtn" data-i18n="auth_submit_login">Giriş Yap</button>
+    </form>
+    <p class="modal-note" data-i18n="auth_note">Bilgilerin şifrelenerek saklanır. Hesabın ve favorilerin, farklı cihazdan giriş yapsan bile seni bekler.</p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   HAKKIMIZDA / METODOLOJİ — gerçek içerik, ölü link değil.
+   Resmi kurum verisi (TÜBİTAK, KOSGEB vb.) toplayan bir site için
+   şeffaflık/metodoloji bilgisi güven açısından önemli.
+   ============================================================ */
+const INFO_CONTENT = {
+  tr: {
+    about: {
+      title: "Hakkımızda",
+      body: `<p>StartupRadar, Türkiye ve global girişimcilik ekosistemindeki güncel fon çağrılarını, yatırım fırsatlarını, kuluçka programlarını ve ekosistem haberlerini <b>tek bir panelde</b> toplayan bağımsız bir tarama aracıdır.</p>
+      <p>Bir üniversite girişimcilik merkezi stajı kapsamında geliştirilmiştir. Şu an <b>7 kaynağı</b> otomatik olarak tarıyoruz: TÜBİTAK, KOSGEB, Ufuk Avrupa, Yatırım Destek Ofisi, TRAngels, İTÜ Çekirdek ve Webrazzi.</p>
+      <p>StartupRadar bir <b>haber/duyuru toplayıcısıdır</b> — burada gördüğün hiçbir içeriğin sahibi değiliz, sadece kaynağından tarayıp listeliyoruz. Başvuru, güncel koşullar ve resmi bilgi için her zaman orijinal kaynağa gitmelisin.</p>`
+    },
+    method: {
+      title: "Metodoloji",
+      body: `<p><b>Nasıl çalışıyor?</b> Her kaynağın halka açık duyuru/haber sayfalarını düzenli aralıklarla otomatik olarak tarıyoruz (web scraping), her kaydın robots.txt izinlerine uyarak.</p>
+      <p><b>Kategori ataması</b> kaynak ve etikete göre otomatik/kural tabanlı yapılır; nadiren yanlış sınıflandırma olabilir.</p>
+      <p><b>"Yeni" / "Bu Hafta" rozetleri</b> kaydın yayın tarihine göre hesaplanır — bu, bir "son başvuru tarihi" değildir, çünkü kaynaklar bu bilgiyi her zaman paylaşmaz. Son başvuru tarihi için her zaman orijinal duyuruyu kontrol et.</p>
+      <p><b>Veri tazeliği:</b> Kaynaklar günlük olarak yeniden taranır. API'ye anlık ulaşılamadığı durumlarda, üstteki durum göstergesi "ÖRNEK VERİ" yazısıyla bunu açıkça belirtir.</p>`
+    }
+  },
+  en: {
+    about: {
+      title: "About",
+      body: `<p>StartupRadar is an independent scanning tool that aggregates current funding calls, investment opportunities, incubation programs and ecosystem news from Turkey's and the world's entrepreneurship landscape — in <b>one panel</b>.</p>
+      <p>Built as part of a university entrepreneurship center internship. We currently scan <b>7 sources</b> automatically: TÜBİTAK, KOSGEB, Horizon Europe (TR office), Investment Support Office, TRAngels, İTÜ Çekirdek and Webrazzi.</p>
+      <p>StartupRadar is a <b>news/announcement aggregator</b> — we do not own any content shown here, we only scan and list it from its source. Always visit the original source for applications, current terms and official information.</p>`
+    },
+    method: {
+      title: "Methodology",
+      body: `<p><b>How it works:</b> We automatically scan each source's public announcement/news pages at regular intervals (web scraping), respecting each site's robots.txt permissions.</p>
+      <p><b>Category assignment</b> is rule-based, derived from source and tags; rare misclassifications can occur.</p>
+      <p><b>"New" / "This Week" badges</b> are computed from the publish date — this is NOT an application deadline, since sources don't always share that. Always check the original announcement for the real deadline.</p>
+      <p><b>Data freshness:</b> sources are re-scanned daily. When the API is unreachable, the status indicator explicitly shows "SAMPLE DATA".</p>`
+    }
+  }
+};
+function openInfoModal(key) {
+  const content = INFO_CONTENT[currentLang][key];
+  document.getElementById("infoModalTitle").textContent = content.title;
+  document.getElementById("infoModalBody").innerHTML = content.body;
+  document.getElementById("infoModal").classList.add("open");
+}
+document.getElementById("footerAboutLink").addEventListener("click", (e) => { e.preventDefault(); openInfoModal("about"); });
+document.getElementById("footerMethodLink").addEventListener("click", (e) => { e.preventDefault(); openInfoModal("method"); });
+document.getElementById("infoModalClose").addEventListener("click", () => document.getElementById("infoModal").classList.remove("open"));
+document.getElementById("infoModal").addEventListener("click", (e) => { if (e.target.id === "infoModal") document.getElementById("infoModal").classList.remove("open"); });
+
+/* ============================================================
+   HATA YAKALAYICI
+   ============================================================ */
+window.addEventListener("error", (e) => {
+  console.error("%c[StartupRadar HATA]", "color:#fff;background:#ac3d34;padding:2px 6px;border-radius:4px;", e.message, "—", e.filename + ":" + e.lineno);
+});
+
+/* ============================================================
+   API AYARI — SADECE KÖK ADRESİ YAZ
+   ============================================================ */
+const API_BASE_RAW = "https://girisimcilik-platformu.onrender.com";
+function sanitizeApiBase(raw) {
+  let b = (raw || "").trim();
+  b = b.replace(/\/(add-data|get-data)\/?$/i, "");
+  b = b.replace(/\/+$/, "");
+  return b;
+}
+const API_BASE = sanitizeApiBase(API_BASE_RAW);
+const API_ENDPOINT = API_BASE + "/get-data/";
+const POLL_INTERVAL_MS = 60000;
+console.log("[StartupRadar] API adresi:", API_ENDPOINT);
+
+/* ============================================================
+   TÜRKÇE KÜÇÜK HARF
+   ============================================================ */
+function turkishLower(str) {
+  return (str || "").replace(/İ/g, "i").replace(/I/g, "ı").toLocaleLowerCase("tr-TR");
+}
+
+/* ============================================================
+   I18N
+   ============================================================ */
+const I18N = {
+  tr: {
+    search_placeholder: "Fon, etkinlik veya haber ara...",
+    status_live: "CANLI", status_sources: "kaynak",
+    notify_new: "Yeni sinyal tespit edildi", notify_refresh: "Şimdi Yenile",
+    briefing_eyebrow: "Bugünün Brifingi",
+    cat_all: "Tümü", cat_ulusal: "Ulusal Fonlar", cat_ulusal_short: "Fonlar", cat_uluslararasi: "Uluslararası Fonlar",
+    cat_yatirim: "Yatırım Ağları", cat_kulucka: "Hızlandırma & Kuluçka", cat_haber: "Haberler", cat_favorites: "Favorilerim",
+    mob_categories: "Kategoriler", mob_choose_category: "Kategori Seç",
+    drawer_eyebrow: "Sinyal Detayı", drawer_source: "Kaynak", drawer_date: "Tarih", drawer_category: "Kategori",
+    drawer_note: "StartupRadar bu içeriği barındırmaz, yalnızca kaynağından tarar. Tam metin ve başvuru için orijinal siteye gitmelisin.",
+    skip_link: "İçeriğe geç",
+    feed_empty: "Bu kategoride sinyal bulunamadı.", loading_more: "Daha fazla taranıyor...",
+    side_scan_status: "Tarama Durumu", side_total: "Toplam Sinyal", side_today: "Bugün Eklenen", side_saved: "Kaydedilen",
+    side_sources: "Kaynak Dağılımı",
+    footer_desc: "Türkiye ve global girişimcilik ekosistemindeki fon, etkinlik ve haber sinyallerini otomatik olarak tarayıp tek panelde toplar.",
+    footer_col1: "Kurumsal", footer_l1: "Hakkımızda", footer_l2: "Metodoloji", footer_l3: "İletişim",
+    footer_col2: "Kategoriler", footer_col3: "Kaynaklar",
+    footer_copy: "© 2026 STARTUPRADAR — TÜM HAKLARI SAKLIDIR",
+    nav_login: "Giriş Yap", tip_theme: "Tema Değiştir",
+    notif_title: "Bildirimler", notif_mark_read: "Tümünü okundu işaretle", notif_empty: "Henüz bildirim yok.",
+    menu_profile: "Profilim", menu_favorites: "Favorilerim", menu_logout: "Çıkış Yap",
+    tab_login: "Giriş Yap", tab_register: "Kayıt Ol",
+    auth_title_login: "Tekrar Hoş Geldin", auth_sub_login: "Favori sinyallerine ve kişisel panele erişmek için giriş yap.",
+    auth_title_register: "Hesap Oluştur", auth_sub_register: "Saniyeler içinde kayıt ol, sinyalleri kaçırma.",
+    field_name: "Ad Soyad", field_email: "E-posta", field_password: "Parola",
+    auth_submit_login: "Giriş Yap", auth_submit_register: "Kayıt Ol",
+    auth_note: "Bilgilerin şifrelenerek saklanır. Hesabın ve favorilerin, farklı cihazdan giriş yapsan bile seni bekler.",
+    devamini_oku: "Kaynağa Git", welcome_back: "Hoş geldin", profile_saved: "Kayıtlı",
+    login_promo_title: "Sinyalleri kaydet.", login_promo_desc: "Favori fırsatlarını kaydetmek için giriş yap.", login_promo_btn: "Ücretsiz Giriş Yap",
+    day_locale: "tr-TR", results_suffix: " sinyal listeleniyor", badge_new: "Yeni", badge_week: "Bu Hafta",
+    scan_prefix: "son tarama", just_now: "az önce", min_ago: "dk önce",
+    month_short: ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"]
+  },
+  en: {
+    search_placeholder: "Search funds, events or news...",
+    status_live: "LIVE", status_sources: "sources",
+    notify_new: "New signal detected", notify_refresh: "Refresh Now",
+    briefing_eyebrow: "Today's Briefing",
+    cat_all: "All", cat_ulusal: "National Funds", cat_ulusal_short: "Funds", cat_uluslararasi: "International Funds",
+    cat_yatirim: "Investment Networks", cat_kulucka: "Accelerators & Incubators", cat_haber: "News", cat_favorites: "Favorites",
+    mob_categories: "Categories", mob_choose_category: "Choose a Category",
+    drawer_eyebrow: "Signal Detail", drawer_source: "Source", drawer_date: "Date", drawer_category: "Category",
+    drawer_note: "StartupRadar does not host this content, it only scans it from the source. Visit the original site for the full text and application.",
+    skip_link: "Skip to content",
+    feed_empty: "No signals found in this category.", loading_more: "Scanning for more...",
+    side_scan_status: "Scan Status", side_total: "Total Signals", side_today: "Added Today", side_saved: "Saved",
+    side_sources: "Source Distribution",
+    footer_desc: "Automatically scans and aggregates funding, event and news signals from Turkey's and the world's entrepreneurship ecosystem.",
+    footer_col1: "Company", footer_l1: "About", footer_l2: "Methodology", footer_l3: "Contact",
+    footer_col2: "Categories", footer_col3: "Sources",
+    footer_copy: "© 2026 STARTUPRADAR — ALL RIGHTS RESERVED",
+    nav_login: "Log In", tip_theme: "Toggle Theme",
+    notif_title: "Notifications", notif_mark_read: "Mark all as read", notif_empty: "No notifications yet.",
+    menu_profile: "Profile", menu_favorites: "Favorites", menu_logout: "Log Out",
+    tab_login: "Log In", tab_register: "Sign Up",
+    auth_title_login: "Welcome Back", auth_sub_login: "Log in to access your favorite signals and personal panel.",
+    auth_title_register: "Create an Account", auth_sub_register: "Sign up in seconds, never miss a signal.",
+    field_name: "Full Name", field_email: "Email", field_password: "Password",
+    auth_submit_login: "Log In", auth_submit_register: "Sign Up",
+    auth_note: "Your info is stored encrypted. Your account and favorites are waiting for you even on a different device.",
+    devamini_oku: "Go to Source", welcome_back: "Welcome", profile_saved: "Saved",
+    login_promo_title: "Save your signals.", login_promo_desc: "Log in to save favorite opportunities.", login_promo_btn: "Log In for Free",
+    day_locale: "en-US", results_suffix: " signals found", badge_new: "New", badge_week: "This Week",
+    scan_prefix: "last scan", just_now: "just now", min_ago: "min ago",
+    month_short: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+  }
+};
+let currentLang = "tr";
+
+/* ============================================================
+   TEMA
+   ============================================================ */
+function initTheme() {
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  setTheme(prefersDark ? "dark" : "light");
+}
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("themeIcon").textContent = theme === "dark" ? "light_mode" : "dark_mode";
+}
+document.getElementById("themeToggleBtn").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  setTheme(cur === "dark" ? "light" : "dark");
+});
+
+/* ============================================================
+   GERÇEK ÜYELİK SİSTEMİ (v2)
+   Artık kayıt/giriş/favoriler backend'deki SQLite veritabanında
+   kalıcı olarak saklanıyor — tarayıcı hafızası değil.
+
+   TOKEN SAKLAMA STRATEJİSİ:
+   - Öncelik: tarayıcının localStorage'ı (sayfa kapatılıp açılsa
+     bile oturum devam etsin diye). Bu site kendi sunucunuzda
+     yayına alındığında sorunsuz çalışır.
+   - localStorage bir sebeple kullanılamıyorsa (bazı önizleme
+     ortamlarında engellenebiliyor), sessizce hafızaya (JS
+     değişkenine) düşer — site yine çalışır, sadece sayfa
+     yenilenince oturum sıfırlanır.
+   ============================================================ */
+const AUTH_ENDPOINT = { register: API_BASE + "/register/", login: API_BASE + "/login/", logout: API_BASE + "/logout/", me: API_BASE + "/me/" };
+const FAVORITES_ENDPOINT = API_BASE + "/favorites/";
+
+let authToken = null;
+function saveToken(token) {
+  authToken = token;
+  try { window.localStorage.setItem("startupradar_token", token); } catch (e) { /* önizleme ortamında engellenmiş olabilir, sorun değil */ }
+}
+function loadStoredToken() {
+  try { return window.localStorage.getItem("startupradar_token"); } catch (e) { return null; }
+}
+function clearToken() {
+  authToken = null;
+  try { window.localStorage.removeItem("startupradar_token"); } catch (e) {}
+}
+function authHeaders() { return authToken ? { "Authorization": "Bearer " + authToken } : {}; }
+
+let currentUser = null;
+let favorites = new Set(); // giriş yapılınca gerçek verilerle doldurulur (Link listesi)
+let notifications = [];
+
+function openAuthModal(tab) { document.getElementById("authModal").classList.add("open"); document.getElementById("authErrorBox").style.display = "none"; switchAuthTab(tab || "login"); }
+function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
+function switchAuthTab(tab) {
+  const dict = I18N[currentLang];
+  document.querySelectorAll(".modal-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("nameField").style.display = tab === "register" ? "block" : "none";
+  document.getElementById("authTitle").textContent = tab === "register" ? dict.auth_title_register : dict.auth_title_login;
+  document.getElementById("authSub").textContent = tab === "register" ? dict.auth_sub_register : dict.auth_sub_login;
+  document.getElementById("authSubmitBtn").textContent = tab === "register" ? dict.auth_submit_register : dict.auth_submit_login;
+  document.getElementById("authForm").dataset.mode = tab;
+  document.getElementById("authErrorBox").style.display = "none";
+}
+document.querySelectorAll(".modal-tabs button").forEach((b) => b.addEventListener("click", () => switchAuthTab(b.dataset.tab)));
+document.getElementById("authModalClose").addEventListener("click", closeAuthModal);
+document.getElementById("authModal").addEventListener("click", (e) => { if (e.target.id === "authModal") closeAuthModal(); });
+document.getElementById("loginTriggerBtn").addEventListener("click", () => openAuthModal("login"));
+document.getElementById("loginTriggerBtnRail").addEventListener("click", () => openAuthModal("login"));
+
+function showAuthError(msg) {
+  const box = document.getElementById("authErrorBox");
+  box.textContent = msg;
+  box.style.display = "block";
+}
+
+document.getElementById("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const mode = e.target.dataset.mode || "login";
+  const email = document.getElementById("emailInput").value.trim();
+  const password = document.getElementById("passwordInput").value;
+  const nameInput = document.getElementById("nameInput").value.trim();
+  const submitBtn = document.getElementById("authSubmitBtn");
+  const dict = I18N[currentLang];
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = currentLang === "tr" ? "Lütfen bekle..." : "Please wait...";
+
+  try {
+    const url = mode === "register" ? AUTH_ENDPOINT.register : AUTH_ENDPOINT.login;
+    const body = mode === "register" ? { name: nameInput, email, password } : { email, password };
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "İşlem başarısız oldu.");
+
+    saveToken(data.token);
+    currentUser = { name: data.name, email: data.email };
+    closeAuthModal();
+    document.getElementById("authForm").reset();
+    await afterLoginSetup();
+  } catch (err) {
+    showAuthError(err.message || (currentLang === "tr" ? "Bir hata oluştu, tekrar dene." : "Something went wrong, try again."));
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = mode === "register" ? dict.auth_submit_register : dict.auth_submit_login;
+  }
+});
+
+async function afterLoginSetup() {
+  await fetchMyFavorites();
+  renderAuthUI();
+  applyFilters();
+}
+
+async function fetchMyFavorites() {
+  if (!authToken) { favorites = new Set(); return; }
+  try {
+    const res = await fetch(FAVORITES_ENDPOINT, { headers: authHeaders() });
+    if (!res.ok) { if (res.status === 401) { clearToken(); currentUser = null; } return; }
+    const items = await res.json();
+    favorites = new Set(items.map((it) => it.Link));
+  } catch (err) {
+    console.warn("[StartupRadar] Favoriler alınamadı:", err);
+  }
+}
+
+/* Sayfa açılışında, daha önce kaydedilmiş bir token varsa otomatik giriş dene */
+async function tryRestoreSession() {
+  const stored = loadStoredToken();
+  if (!stored) return;
+  authToken = stored;
+  try {
+    const res = await fetch(AUTH_ENDPOINT.me, { headers: authHeaders() });
+    if (!res.ok) { clearToken(); return; }
+    const data = await res.json();
+    currentUser = { name: data.name, email: data.email };
+    await fetchMyFavorites();
+  } catch (err) {
+    clearToken();
+  }
+}
+
+function getInitials(name) { return (name || "?").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "?"; }
+
+function renderAuthUI() {
+  const loginBtn = document.getElementById("loginTriggerBtn");
+  const loginBtnRail = document.getElementById("loginTriggerBtnRail");
+  const chip = document.getElementById("profileWrap");
+  const railAvatar = document.getElementById("railAvatarBtn");
+  if (currentUser) {
+    loginBtn.style.display = "none"; loginBtnRail.style.display = "none";
+    chip.style.display = "inline-flex"; railAvatar.style.display = "flex";
+    const init = getInitials(currentUser.name);
+    document.getElementById("profileChipBtn").textContent = init;
+    railAvatar.textContent = init;
+    document.getElementById("profilePanelName").textContent = currentUser.name;
+  } else {
+    loginBtn.style.display = "inline-block"; loginBtnRail.style.display = "flex";
+    chip.style.display = "none"; railAvatar.style.display = "none";
+    document.getElementById("profilePanel").classList.remove("open");
+  }
+  renderProfileArea();
+}
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  try { await fetch(AUTH_ENDPOINT.logout, { method: "POST", headers: authHeaders() }); } catch (e) { /* çıkış isteği başarısız olsa bile yerel oturumu kapatıyoruz */ }
+  clearToken();
+  currentUser = null;
+  favorites = new Set();
+  document.getElementById("profilePanel").classList.remove("open");
+  renderAuthUI(); applyFilters();
+});
+document.getElementById("profileChipBtn").addEventListener("click", (e) => { e.stopPropagation(); document.getElementById("notifPanel").classList.remove("open"); document.getElementById("profilePanel").classList.toggle("open"); });
+document.getElementById("railAvatarBtn").addEventListener("click", (e) => { e.stopPropagation(); document.getElementById("profilePanel").classList.toggle("open"); });
+document.getElementById("notifBtn").addEventListener("click", (e) => { e.stopPropagation(); document.getElementById("profilePanel").classList.remove("open"); document.getElementById("notifPanel").classList.toggle("open"); markAllNotificationsRead(); });
+document.addEventListener("click", () => { document.getElementById("profilePanel").classList.remove("open"); document.getElementById("notifPanel").classList.remove("open"); });
+document.getElementById("profilePanel").addEventListener("click", (e) => e.stopPropagation());
+document.getElementById("notifPanel").addEventListener("click", (e) => e.stopPropagation());
+document.getElementById("menuFavorites").addEventListener("click", () => { document.getElementById("profilePanel").classList.remove("open"); selectCategory("favorites"); });
+document.getElementById("mobFavBtn").addEventListener("click", () => selectCategory("favorites"));
+document.getElementById("mobNotifBtn").addEventListener("click", () => document.getElementById("notifBtn").click());
+document.getElementById("mobProfileBtn").addEventListener("click", () => { if (currentUser) document.getElementById("profileChipBtn").click(); else openAuthModal("login"); });
+
+/* ============================================================
+   FAVORİLER (artık backend'de kalıcı — sayfa yenilense bile durur)
+   ============================================================ */
+async function toggleFavorite(link, btnEl) {
+  if (!currentUser) { openAuthModal("login"); return; }
+  const wasActive = favorites.has(link);
+
+  // Önce arayüzü anında güncelle (kullanıcı beklemesin), sonra sunucuya gönder.
+  // Sunucu hata dönerse geri alıyoruz (optimistic update + rollback).
+  if (wasActive) { favorites.delete(link); } else { favorites.add(link); }
+  if (btnEl) btnEl.classList.toggle("active", favorites.has(link));
+  if (activeCategory === "favorites") applyFilters();
+  renderProfileArea();
+  updateTabCounts();
+
+  try {
+    const res = await fetch(FAVORITES_ENDPOINT, {
+      method: wasActive ? "DELETE" : "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+      body: JSON.stringify({ link }),
+    });
+    if (!res.ok) throw new Error("Favori isteği başarısız: " + res.status);
+  } catch (err) {
+    console.warn("[StartupRadar] Favori sunucuya kaydedilemedi, geri alınıyor:", err);
+    // Rollback — sunucuya kaydedilmediyse yerel görünümü de eski haline getir
+    if (wasActive) { favorites.add(link); } else { favorites.delete(link); }
+    if (btnEl) btnEl.classList.toggle("active", favorites.has(link));
+    if (activeCategory === "favorites") applyFilters();
+    renderProfileArea();
+    updateTabCounts();
+  }
+}
+
+/* ============================================================
+   PROFİL ALANI
+   ============================================================ */
+function renderProfileArea() {
+  const el = document.getElementById("profileArea");
+  const dict = I18N[currentLang];
+  document.getElementById("sideSavedStat").textContent = favorites.size;
+  if (currentUser) {
+    el.innerHTML = `<div class="side-panel"><div class="side-panel-body">
+      <div class="profile-mini">
+        <div class="rail-avatar">${getInitials(currentUser.name)}</div>
+        <div><div class="nm">${escapeHtml(currentUser.name)}</div><div class="em">${escapeHtml(currentUser.email || "")}</div></div>
+      </div>
+      <div class="profile-mini-stats">
+        <div><span class="num">${favorites.size}</span><span class="lbl">${dict.profile_saved}</span></div>
+        <div><span class="num">${notifications.filter(n=>n.read).length}</span><span class="lbl">${dict.status_sources === "kaynak" ? "OKUNAN" : "READ"}</span></div>
+      </div>
+    </div></div>`;
+  } else {
+    el.innerHTML = `<div class="cta-panel">
+      <h4>${dict.login_promo_title}</h4><p>${dict.login_promo_desc}</p>
+      <button id="loginPromoBtn">${dict.login_promo_btn}</button>
+    </div>`;
+    document.getElementById("loginPromoBtn").addEventListener("click", () => openAuthModal("login"));
+  }
+}
+
+/* ============================================================
+   BİLDİRİMLER
+   ============================================================ */
+function buildNotificationsFromData() {
+  notifications = ALL_ITEMS.slice(0, 8).map((item) => ({ title: item.Title, time: formatDate(item), read: false }));
+  renderNotifDropdown();
+}
+function renderNotifDropdown() {
+  const list = document.getElementById("notifList");
+  const dict = I18N[currentLang];
+  if (notifications.length === 0) {
+    list.innerHTML = `<p style="padding:16px;text-align:center;font-size:12px;color:var(--ink-faint);">${dict.notif_empty}</p>`;
+  } else {
+    list.innerHTML = notifications.map((n) => `<div class="notif-row"><span class="dot ${n.read?"read":""}"></span><div><p class="t">${escapeHtml(n.title)}</p><span class="tm">${n.time}</span></div></div>`).join("");
+  }
+  const unread = notifications.filter((n) => !n.read).length;
+  document.getElementById("notifBadgeDot").style.display = unread > 0 ? "block" : "none";
+}
+function markAllNotificationsRead() { notifications.forEach((n) => (n.read = true)); renderNotifDropdown(); renderProfileArea(); }
+document.getElementById("markAllReadBtn").addEventListener("click", markAllNotificationsRead);
+
+/* ============================================================
+   KATEGORİ EŞLEME
+   ============================================================ */
+const CATEGORY_STYLE = {
+  ulusal: { icon: "account_balance", color: "#0e7a54" },
+  uluslararasi: { icon: "public", color: "#2c5aa0" },
+  yatirim: { icon: "trending_up", color: "#b9791f" },
+  kulucka: { icon: "spa", color: "#7a4bb0" },
+  haber: { icon: "newspaper", color: "#3d6b52" },
+};
+function normalizeCategory(rawCategory, source) {
+  const c = (rawCategory || "").toLowerCase(); const s = (source || "").toLowerCase();
+  if (s.includes("tubitak") || s.includes("kosgeb") || s.includes("yatirimadestek") || c.includes("fon") || c.includes("devlet")) return "ulusal";
+  if (s.includes("ufuk") || c.includes("ufuk") || c.includes("horizon") || c.includes("ab-")) return "uluslararasi";
+  if (s.includes("trangels") || s.includes("galata")) return "yatirim";
+  if (s.includes("itu-cekirdek") || s.includes("çekirdek") || c.includes("kulucka") || c.includes("kuluçka") || c.includes("hizlandirma")) return "kulucka";
+  if (s.includes("webrazzi") || c.includes("girişim") || c.includes("girisim") || c.includes("haber")) return "haber";
+  return "ulusal";
+}
+const SOURCE_PALETTE = ["#0e7a54", "#2c5aa0", "#b9791f", "#7a4bb0", "#ac5a8f", "#3d6b52", "#0e8a8a"];
+function sourceColor(source) {
+  const str = (source || "?"); let hash = 0;
+  for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  return SOURCE_PALETTE[Math.abs(hash) % SOURCE_PALETTE.length];
+}
+
+/* ============================================================
+   YEDEK VERİ
+   ============================================================ */
+const FALLBACK_DATA = [
+  { Title: "Girişimci Destek Programı İş Geliştirme Çağrısı 2026 Yılı Başladı", Link: "#f1", Category: "fon", Source: "kosgeb", DataDate: "2026-06-30" },
+  { Title: "1812 BiGG Yatırım Programı 2026-1 Çağrısı Başvuruya Açık", Link: "#f2", Category: "tubitak-duyuru", Source: "tubitak", DataDate: "2026-06-29" },
+  { Title: "Yeşil ve Dijital Geçiş için Ham Maddeler Ortaklığı (RAMP) 2026 Çağrısı", Link: "#f3", Category: "Ufuk Avrupa", Source: "ufuk-avrupa", DataDate: "2026-06-29" },
+  { Title: "Çevre Girişimlerine Yönelik ClimateLaunchpad 2026 Başvuruları Devam Ediyor", Link: "#f4", Category: "Ufuk Avrupa", Source: "ufuk-avrupa", DataDate: "2026-06-24" },
+  { Title: "İTÜ Çekirdek Haberleri: Haziran 2026 – 1", Link: "#f5", Category: "hizlandirma-kulucka", Source: "itu-cekirdek", DataDate: "2026-06-11" },
+  { Title: "Altyapıların Tamamen Çöktüğü Saha Koşulları İçin İletişim Çözümü: MeshGrid", Link: "#f6", Category: "Girişim", Source: "webrazzi", DataDate: "2026-06-02" },
+  { Title: "Yatırımcı Sohbetleri Ekim Ayı Konuğu – Dr. Buse Berber Örçen", Link: "#f7", Category: "Haberler", Source: "trangels", DataDate: "2025-10-22" },
+  { Title: "Kalkınma Ajansları 2025 Yılı SoGreen Hızlandırıcı Hibe Programı İlan Edildi", Link: "#f8", Category: "devlet-destegi", Source: "yatirimadestek", DataDate: "2025-07-07" },
+  { Title: "KOSGEB Teknoloji Merkezi Programı Açıklanmıştır", Link: "#f9", Category: "kosgeb-duyuru", Source: "kosgeb", DataDate: "2025-10-16" },
+  { Title: "Profesyonel Drone Operasyon Ağı: Dronbul", Link: "#f10", Category: "Girişim", Source: "webrazzi", DataDate: "2026-05-14" },
+  { Title: "EIC Accelerator Hızlandırıcı Programı Bilgi Günü", Link: "#f11", Category: "Ufuk Avrupa", Source: "ufuk-avrupa", DataDate: "2026-05-14" },
+  { Title: "Öğretmen-Öğrenci Etkileşimini Dijitalleştiren Platform: Madlen", Link: "#f12", Category: "Girişim", Source: "webrazzi", DataDate: "2026-05-12" },
+  { Title: "Big Bang Startup Challenge 2026 Başvuruları", Link: "#f13", Category: "hizlandirma-kulucka", Source: "itu-cekirdek", DataDate: "2026-04-30" },
+  { Title: "Yerel Kalkınma Hamlesi Teşvik Programı 2026 Yılı Çağrısı İlan Edildi", Link: "#f14", Category: "devlet-destegi", Source: "yatirimadestek", DataDate: "2026-01-15" },
+  { Title: "IPARD III (2021-2027) Onuncu Başvuru Çağrı Dönemi İlan Edildi", Link: "#f15", Category: "devlet-destegi", Source: "yatirimadestek", DataDate: "2025-10-07" },
+];
+/* ============================================================
+   UYGULAMA DURUMU
+   ============================================================ */
+let ALL_ITEMS = [];
+let FILTERED_ITEMS = [];
+let activeCategory = "all";
+let searchQuery = "";
+const PAGE_SIZE = 12;
+let renderedCount = 0;
+let isLoadingMore = false;
+let knownItemCount = 0;
+let currentDensity = "normal";
+
+/* ============================================================
+   VERİ ÇEKME
+   ============================================================ */
+let usingFallbackData = false;
+
+async function fetchItems() {
+  try {
+    const res = await fetch(API_ENDPOINT, { method: "GET" });
+    if (res.status === 404) throw new Error("404: '" + API_ENDPOINT + "' bulunamadı. API_BASE_RAW sadece kök adres olmalı.");
+    if (!res.ok) throw new Error("API " + res.status + " döndü.");
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error("API boş liste döndürdü.");
+    usingFallbackData = false;
+    return data;
+  } catch (err) {
+    console.warn("[StartupRadar] API'den veri alınamadı, örnek veri gösteriliyor:", err.message || err);
+    usingFallbackData = true;
+    return FALLBACK_DATA;
+  }
+}
+function updateLiveStatusIndicator() {
+  const dict = I18N[currentLang];
+  const dot = document.getElementById("livePulseDot");
+  const label = document.getElementById("statusLiveLabel");
+  if (usingFallbackData) {
+    dot.classList.add("fallback");
+    label.classList.add("fallback-label");
+    label.textContent = currentLang === "tr" ? "ÖRNEK VERİ" : "SAMPLE DATA";
+    label.title = currentLang === "tr" ? "API'ye şu an ulaşılamıyor, gösterilen veriler gerçek/güncel değil." : "API is currently unreachable — shown data is not live.";
+  } else {
+    dot.classList.remove("fallback");
+    label.classList.remove("fallback-label");
+    label.textContent = dict.status_live;
+    label.title = "";
+  }
+}
+
+function renderSkeletons() {
+  const feed = document.getElementById("rowFeed");
+  feed.innerHTML = "";
+  for (let i = 0; i < 7; i++) {
+    const r = document.createElement("div");
+    r.className = "skel-row";
+    r.innerHTML = `<div class="sk" style="height:34px;"></div><div style="display:flex;flex-direction:column;gap:8px;"><div class="sk" style="height:10px;width:30%;"></div><div class="sk" style="height:14px;width:70%;"></div></div>`;
+    feed.appendChild(r);
+  }
+}
+
+function updateScanClock(date) {
+  const dict = I18N[currentLang];
+  const txt = date.toLocaleTimeString(dict.day_locale, { hour: "2-digit", minute: "2-digit" });
+  document.getElementById("statScanTime").textContent = txt;
+  document.getElementById("briefingScanTxt").textContent = "// " + dict.scan_prefix + ": " + txt;
+  document.getElementById("footerScanStamp").textContent = dict.scan_prefix.toUpperCase() + ": " + date.toLocaleDateString(dict.day_locale) + " " + txt;
+}
+
+async function loadData(isInitial) {
+  if (isInitial) renderSkeletons();
+  const data = await fetchItems();
+  data.sort((a, b) => new Date(b.DataDate || b.CreatedAt || 0) - new Date(a.DataDate || a.CreatedAt || 0));
+  ALL_ITEMS = data;
+  knownItemCount = ALL_ITEMS.length;
+  document.getElementById("sideTotalStat").textContent = ALL_ITEMS.length;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayCount = ALL_ITEMS.filter((it) => { const d = new Date(it.DataDate || it.CreatedAt || 0); return d >= today; }).length;
+  document.getElementById("sideTodayStat").textContent = todayCount;
+  updateScanClock(new Date());
+  updateLiveStatusIndicator();
+  buildNotificationsFromData();
+  renderSourceDistribution();
+  renderBriefing();
+  applyFilters();
+  renderProfileArea();
+}
+
+async function pollForNewContent() {
+  const data = await fetchItems();
+  if (data.length > knownItemCount) showNotifyBanner(data.length - knownItemCount);
+}
+function showNotifyBanner(newCount) {
+  const banner = document.getElementById("notifyBanner");
+  document.getElementById("notifyBannerText").textContent = (currentLang === "tr" ? newCount + " yeni sinyal tespit edildi" : newCount + " new signals detected");
+  banner.classList.add("show");
+}
+document.getElementById("notifyRefreshBtn").addEventListener("click", async () => { document.getElementById("notifyBanner").classList.remove("show"); await loadData(false); });
+document.getElementById("notifyDismissBtn").addEventListener("click", () => document.getElementById("notifyBanner").classList.remove("show"));
+setInterval(pollForNewContent, POLL_INTERVAL_MS);
+
+/* ============================================================
+   KAYNAK DAĞILIMI (sidebar)
+   ============================================================ */
+function renderSourceDistribution() {
+  const counts = {};
+  ALL_ITEMS.forEach((it) => { const s = (it.Source || "?").toUpperCase(); counts[s] = (counts[s] || 0) + 1; });
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 7);
+  const el = document.getElementById("sourceDistribution");
+  el.innerHTML = sorted.map(([src, count]) => `
+    <div class="mini-src">
+      <span class="row-src-dot" style="background:${sourceColor(src)};"></span>
+      <span class="nm">${escapeHtml(src)}</span>
+      <span class="ct">${count}</span>
+    </div>`).join("");
+}
+
+/* ============================================================
+   TARİH BİÇİMLENDİRME
+   ============================================================ */
+function formatDate(item) {
+  const raw = item.DataDate || item.CreatedAt;
+  if (!raw) return "";
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return raw;
+  return d.toLocaleDateString(I18N[currentLang].day_locale, { day: "numeric", month: "long", year: "numeric" });
+}
+function formatDateParts(item) {
+  const raw = item.DataDate || item.CreatedAt;
+  if (!raw) return { d: "—", m: "" };
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return { d: "—", m: "" };
+  return { d: d.getDate(), m: I18N[currentLang].month_short[d.getMonth()] };
+}
+function escapeHtml(str) { const div = document.createElement("div"); div.textContent = str; return div.innerHTML; }
+
+function getUrgencyBadge(item, dict) {
+  const raw = item.DataDate || item.CreatedAt;
+  if (!raw) return null;
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return null;
+  const diffDays = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (diffDays < 0) return null;
+  if (diffDays <= 2) return { cls: "signal-new", label: dict.badge_new };
+  if (diffDays <= 7) return { cls: "signal-week", label: dict.badge_week };
+  return null;
+}
+
+/* ============================================================
+   DETAY PANELİ (drawer) — artık tıklama direkt siteden atmıyor,
+   önce burada tam detayı gösteriyor, kullanıcı isterse oradan
+   kaynağa gidiyor. Favori işlemi de buradan yapılabiliyor.
+   ============================================================ */
+function openDetailDrawer(item) {
+  const dict = I18N[currentLang];
+  const cat = normalizeCategory(item.Category, item.Source);
+  const style = CATEGORY_STYLE[cat] || CATEGORY_STYLE.ulusal;
+  const urgency = getUrgencyBadge(item, dict);
+  const targetLink = item.Link && item.Link !== "" ? item.Link : "#";
+  const isFav = favorites.has(item.Link);
+  const catLabel = dict["cat_" + cat] || cat;
+
+  document.getElementById("drawerBody").innerHTML = `
+    <div class="drawer-tags">
+      ${urgency ? `<span class="tag-chip ${urgency.cls}">${urgency.label}</span>` : ""}
+      <span class="tag-chip" style="background:${style.color}18;color:${style.color};">${catLabel.toUpperCase()}</span>
+    </div>
+    <h2 class="drawer-title">${escapeHtml(item.Title || "")}</h2>
+    <div class="drawer-meta-list">
+      <div class="drawer-meta-row"><span class="k">${dict.drawer_source}</span><span class="v">${escapeHtml((item.Source||"").toUpperCase())}</span></div>
+      <div class="drawer-meta-row"><span class="k">${dict.drawer_date}</span><span class="v">${formatDate(item)}</span></div>
+      <div class="drawer-meta-row"><span class="k">${dict.drawer_category}</span><span class="v">${catLabel}</span></div>
+    </div>
+    <div class="drawer-actions">
+      <a class="primary" href="${targetLink}" target="_blank" rel="noopener noreferrer">${dict.devamini_oku}<span class="material-symbols-outlined" style="font-size:17px;">arrow_outward</span></a>
+      <button class="secondary ${isFav ? "active" : ""}" id="drawerFavBtn" aria-label="Favorile"><span class="material-symbols-outlined">star</span></button>
+    </div>
+    <div class="drawer-note"><span class="material-symbols-outlined">info</span><span>${dict.drawer_note}</span></div>
+  `;
+  document.getElementById("drawerFavBtn").addEventListener("click", (e) => {
+    toggleFavorite(item.Link, null);
+    e.currentTarget.classList.toggle("active", favorites.has(item.Link));
+  });
+  document.getElementById("detailDrawer").classList.add("open");
+}
+function closeDetailDrawer() { document.getElementById("detailDrawer").classList.remove("open"); }
+document.getElementById("drawerCloseBtn").addEventListener("click", closeDetailDrawer);
+document.getElementById("detailDrawer").addEventListener("click", (e) => { if (e.target.id === "detailDrawer") closeDetailDrawer(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDetailDrawer(); closeCategorySheet(); } });
+
+/* ============================================================
+   BUGÜNÜN BRİFİNGİ (öne çıkan 3 kayıt — asimetrik blok)
+   ============================================================ */
+function renderBriefing() {
+  const grid = document.getElementById("briefingGrid");
+  const dict = I18N[currentLang];
+  const top = ALL_ITEMS.slice(0, 3);
+  if (top.length === 0) { grid.style.display = "none"; return; }
+  grid.style.display = "grid";
+  const lead = top[0];
+  const leadCat = normalizeCategory(lead.Category, lead.Source);
+  const leadUrgency = getUrgencyBadge(lead, dict);
+  const leadTarget = lead.Link && lead.Link !== "" ? lead.Link : "#";
+
+  let html = `
+    <div class="lead-story" data-link="${escapeHtml(leadTarget)}">
+      <div class="lead-meta-row">
+        ${leadUrgency ? `<span class="tag-chip ${leadUrgency.cls}">${leadUrgency.label}</span>` : ""}
+        <span class="tag-chip" style="background:${sourceColor(lead.Source)}18;color:${sourceColor(lead.Source)};">${(lead.Source||"").toUpperCase()}</span>
+      </div>
+      <h2 class="serif">${escapeHtml(lead.Title || "")}</h2>
+      <div class="excerpt-src">${dict["cat_"+leadCat] || leadCat} · ${formatDate(lead)}</div>
+      <span class="go">${dict.devamini_oku} <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
+    </div>
+    <div class="side-stories">`;
+  top.slice(1).forEach((item) => {
+    const target = item.Link && item.Link !== "" ? item.Link : "#";
+    const urgency = getUrgencyBadge(item, dict);
+    html += `
+      <div class="side-story" data-link="${escapeHtml(target)}">
+        <div class="lead-meta-row">
+          ${urgency ? `<span class="tag-chip ${urgency.cls}">${urgency.label}</span>` : ""}
+          <span class="meta">${(item.Source||"").toUpperCase()}</span>
+        </div>
+        <h3>${escapeHtml(item.Title || "")}</h3>
+        <span class="meta">${formatDate(item)}</span>
+      </div>`;
+  });
+  html += `</div>`;
+  grid.innerHTML = html;
+  grid.querySelectorAll("[data-link]").forEach((el, i) => {
+    el.addEventListener("click", () => openDetailDrawer(top[i]));
+  });
+}
+
+/* ============================================================
+   FİLTRELEME + SEKME/RAY SENKRONİZASYONU
+   ============================================================ */
+function selectCategory(cat) {
+  if (cat === "favorites" && !currentUser) { openAuthModal("login"); return; }
+  activeCategory = cat;
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.cat === cat));
+  document.querySelectorAll(".rail-btn[data-cat]").forEach((b) => b.classList.toggle("active", b.dataset.cat === cat));
+  document.querySelectorAll(".sheet-item[data-cat]").forEach((b) => b.classList.toggle("active", b.dataset.cat === cat));
+  document.getElementById("mobAllBtn").classList.toggle("active", cat === "all");
+  document.getElementById("mobFavBtn").classList.toggle("active", cat === "favorites");
+  document.getElementById("mobCategoriesBtn").classList.toggle("active", !["all","favorites"].includes(cat));
+  closeCategorySheet();
+  applyFilters();
+}
+function openCategorySheet() { document.getElementById("categorySheet").classList.add("open"); }
+function closeCategorySheet() { document.getElementById("categorySheet").classList.remove("open"); }
+document.getElementById("mobCategoriesBtn").addEventListener("click", openCategorySheet);
+document.getElementById("categorySheet").addEventListener("click", (e) => { if (e.target.id === "categorySheet") closeCategorySheet(); });
+document.getElementById("categorySheet").addEventListener("click", (e) => { const b = e.target.closest(".sheet-item[data-cat]"); if (b) selectCategory(b.dataset.cat); });
+document.getElementById("mobAllBtn").addEventListener("click", () => selectCategory("all"));
+document.getElementById("tabRow").addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) selectCategory(b.dataset.cat); });
+document.getElementById("railNav").addEventListener("click", (e) => { const b = e.target.closest(".rail-btn[data-cat]"); if (b) selectCategory(b.dataset.cat); });
+
+function applyFilters() {
+  FILTERED_ITEMS = ALL_ITEMS.filter((item) => {
+    if (activeCategory === "favorites") { if (!favorites.has(item.Link)) return false; }
+    else { const cat = normalizeCategory(item.Category, item.Source); if (activeCategory !== "all" && cat !== activeCategory) return false; }
+    const q = !searchQuery || turkishLower(item.Title).includes(searchQuery) || turkishLower(item.Source).includes(searchQuery);
+    return q;
+  });
+  renderedCount = 0;
+  document.getElementById("rowFeed").innerHTML = "";
+  renderNextPage();
+  updateFeedCount();
+  updateTabCounts();
+}
+function updateFeedCount() { document.getElementById("feedCount").textContent = FILTERED_ITEMS.length + I18N[currentLang].results_suffix; }
+function updateTabCounts() {
+  const cats = ["all","ulusal","uluslararasi","yatirim","kulucka","haber","favorites"];
+  cats.forEach((cat) => {
+    let n;
+    if (cat === "all") n = ALL_ITEMS.length;
+    else if (cat === "favorites") n = favorites.size;
+    else n = ALL_ITEMS.filter((it) => normalizeCategory(it.Category, it.Source) === cat).length;
+    const el = document.getElementById("cnt-" + cat);
+    if (el) el.textContent = n;
+    const sheetEl = document.getElementById("sheet-cnt-" + cat);
+    if (sheetEl) sheetEl.textContent = n;
+  });
+}
+
+/* ============================================================
+   SATIR OLUŞTURMA + SONSUZ KAYDIRMA
+   ============================================================ */
+const rowObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("in-view"); rowObserver.unobserve(entry.target); } });
+}, { threshold: 0.05 });
+
+function buildRow(item, indexInPage) {
+  const cat = normalizeCategory(item.Category, item.Source);
+  const style = CATEGORY_STYLE[cat] || CATEGORY_STYLE.ulusal;
+  const dict = I18N[currentLang];
+  const isFav = favorites.has(item.Link);
+  const targetLink = item.Link && item.Link !== "" ? item.Link : "#";
+  const dateParts = formatDateParts(item);
+  const srcColor = sourceColor(item.Source);
+  const catLabel = dict["cat_" + cat] || cat;
+
+  const row = document.createElement("div");
+  row.className = "feed-row";
+  row.style.transitionDelay = ((indexInPage || 0) % 12) * 22 + "ms";
+  row.innerHTML = `
+    <div class="row-date"><span class="d">${dateParts.d}</span><span class="m">${dateParts.m}</span></div>
+    <div class="row-body">
+      <div class="row-src-line">
+        <span class="row-src-dot" style="background:${srcColor};"></span>
+        <span class="row-src-name">${escapeHtml(item.Source || "")}</span>
+      </div>
+      <h3 class="row-title">${escapeHtml(item.Title || "")}</h3>
+    </div>
+    <div class="row-right">
+      <span class="row-tag" style="background:${style.color}18;color:${style.color};">${catLabel.toUpperCase()}</span>
+      <button class="row-star ${isFav ? "active" : ""}" aria-label="Favorile" type="button"><span class="material-symbols-outlined">star</span></button>
+      <span class="material-symbols-outlined row-arrow">arrow_outward</span>
+    </div>
+  `;
+  row.querySelector(".row-star").addEventListener("click", (e) => { e.stopPropagation(); toggleFavorite(item.Link, e.currentTarget); });
+  row.addEventListener("click", () => openDetailDrawer(item));
+  return row;
+}
+
+function renderNextPage() {
+  const feed = document.getElementById("rowFeed");
+  const nextSlice = FILTERED_ITEMS.slice(renderedCount, renderedCount + PAGE_SIZE);
+  nextSlice.forEach((item, i) => {
+    const el = buildRow(item, i);
+    feed.appendChild(el);
+    requestAnimationFrame(() => rowObserver.observe(el));
+  });
+  renderedCount += nextSlice.length;
+  document.getElementById("feedEmpty").style.display = FILTERED_ITEMS.length === 0 ? "block" : "none";
+  document.getElementById("loaderRow").style.display = "none";
+  isLoadingMore = false;
+}
+function maybeLoadMore() {
+  if (isLoadingMore || renderedCount >= FILTERED_ITEMS.length) return;
+  isLoadingMore = true;
+  document.getElementById("loaderRow").style.display = "flex";
+  setTimeout(renderNextPage, 280);
+}
+new IntersectionObserver((entries) => { if (entries[0].isIntersecting) maybeLoadMore(); }, { rootMargin: "300px" }).observe(document.getElementById("scrollSentinel"));
+
+/* ============================================================
+   YOĞUNLUK (density) DEĞİŞTİRİCİ
+   ============================================================ */
+document.querySelectorAll(".density-toggle button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".density-toggle button").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentDensity = btn.dataset.density;
+    document.getElementById("rowFeed").classList.toggle("compact", currentDensity === "compact");
+  });
+});
+
+/* ============================================================
+   ARAMA
+   ============================================================ */
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  try {
+    searchQuery = turkishLower(e.target.value.trim());
+    document.getElementById("searchClearBtn").classList.toggle("show", e.target.value.length > 0);
+    document.getElementById("searchKbdHint").style.display = e.target.value.length > 0 ? "none" : "inline-block";
+    applyFilters();
+  }
+  catch (err) { console.error("[StartupRadar] Arama hatası:", err); }
+});
+document.getElementById("searchClearBtn").addEventListener("click", () => {
+  const input = document.getElementById("searchInput");
+  input.value = ""; searchQuery = "";
+  document.getElementById("searchClearBtn").classList.remove("show");
+  document.getElementById("searchKbdHint").style.display = "inline-block";
+  applyFilters(); input.focus();
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); document.getElementById("searchInput").focus(); }
+});
+
+/* ============================================================
+   DİL
+   ============================================================ */
+document.querySelectorAll(".lang-switch button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".lang-switch button").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentLang = btn.dataset.lang;
+    document.getElementById("html-root").setAttribute("lang", currentLang);
+    applyI18n(); renderAuthUI(); renderNotifDropdown(); renderBriefing(); renderSourceDistribution();
+    document.getElementById("rowFeed").innerHTML = ""; renderedCount = 0; renderNextPage();
+    updateFeedCount(); updateTabCounts(); updateScanClock(new Date()); updateLiveStatusIndicator();
+  });
+});
+function applyI18n() {
+  const dict = I18N[currentLang];
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (dict[k]) el.textContent = dict[k]; });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { const k = el.getAttribute("data-i18n-placeholder"); if (dict[k]) el.setAttribute("placeholder", dict[k]); });
+}
+
+/* ============================================================
+   BAŞLAT
+   ============================================================ */
+/* ============================================================
+   BAŞLAT
+   ============================================================ */
+initTheme();
+applyI18n();
+(async () => {
+  await tryRestoreSession(); // daha önce giriş yapılmışsa (token varsa) otomatik giriş dene
+  renderAuthUI();
+  loadData(true);
+})();
+</script>
+</body>
+</html>
