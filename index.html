@@ -28,7 +28,12 @@
   --line: #d3d9cd;
   --ink: #10161a;
   --ink-muted: #56605c;
-  --ink-faint: #8b948a;
+  /* #8b948a açık zeminde ~2.9:1 kontrast veriyordu (WCAG AA altı) — koyulaştırıldı */
+  --ink-faint: #6d766f;
+
+  /* ortak hareket eğrileri — bütün geçişler aynı "elden çıkmış" hissetsin */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.34, 1.4, 0.64, 1);
 
   /* --- RAY (her zaman koyu, mod fark etmez — sabit kimlik) --- */
   --rail-bg: #0b120f;
@@ -60,7 +65,8 @@
   --line: #232b23;
   --ink: #e9ede7;
   --ink-muted: #9aa599;
-  --ink-faint: #666f65;
+  /* koyu zeminde de AA kontrastı için açıldı (#666f65 → #7f8a7e) */
+  --ink-faint: #7f8a7e;
 
   --rail-bg: #070a08;
   --rail-bg-2: #0c110d;
@@ -466,6 +472,80 @@ footer { background: var(--rail-bg); color: var(--rail-ink-muted); padding: 46px
 .drawer-note .material-symbols-outlined { font-size: 17px; color: var(--ink-faint); flex-shrink: 0; }
 body { padding-bottom: 58px; }
 @media (min-width: 900px) { body { padding-bottom: 0; } }
+
+/* ==========================================================================
+   İNCE AYAR TURU — mikro-etkileşim, kenar durumları, erişilebilirlik
+   ========================================================================== */
+
+/* mono rakamlar sabit genişlikte aksın — sayaçlar titremesin */
+.row-date, .tab .count, .scan-stat-row .val, .mini-src .ct,
+.profile-mini-stats .num, .feed-count-txt, .sheet-item .count { font-variant-numeric: tabular-nums; }
+
+/* uzun başlıklar / bozuk veri satırı patlatmasın */
+.row-title { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.drawer-title, .lead-story h2 { overflow-wrap: anywhere; text-wrap: balance; }
+.side-story h3 { overflow-wrap: anywhere; }
+.row-src-line { min-width: 0; }
+.row-src-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* satır oku: hover'da kaynağa "fırlıyormuş" gibi hafif kayar */
+.row-arrow { transition: transform 0.18s var(--ease-out), color 0.18s ease; }
+.feed-row:hover .row-arrow { color: var(--signal); transform: translate(2px, -2px); }
+
+/* favori yıldızı: aktifleşince minik pop animasyonu */
+.row-star .material-symbols-outlined,
+.drawer-actions .secondary .material-symbols-outlined { transition: transform 0.15s var(--ease-out); }
+@keyframes star-pop { 0% { transform: scale(0.5); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.row-star.active .material-symbols-outlined,
+.drawer-actions .secondary.active .material-symbols-outlined { animation: star-pop 0.32s var(--ease-snap); }
+
+/* drawer: daha yumuşak eğri + içerik kademeli girer */
+.drawer-panel { transition: transform 0.34s var(--ease-out); }
+@keyframes drawer-item-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.drawer-overlay.open .drawer-body > * { animation: drawer-item-in 0.32s var(--ease-out) both; }
+.drawer-overlay.open .drawer-body > *:nth-child(2) { animation-delay: 0.05s; }
+.drawer-overlay.open .drawer-body > *:nth-child(3) { animation-delay: 0.1s; }
+.drawer-overlay.open .drawer-body > *:nth-child(4) { animation-delay: 0.15s; }
+.drawer-overlay.open .drawer-body > *:nth-child(5) { animation-delay: 0.2s; }
+.modal-card { transition: transform 0.24s var(--ease-out); }
+
+/* skeleton satırları gerçek satır düzeniyle birebir — veri gelince sıçrama olmaz */
+.skel-row { grid-template-columns: 64px 1fr 90px; }
+@media (max-width: 560px) { .skel-row { grid-template-columns: 44px 1fr; } .skel-row .sk-right { display: none; } }
+
+/* boş durum: başlık + ipucu + eylem */
+.feed-empty .t { font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 0 0 4px; }
+.feed-empty .h { font-size: 12.5px; color: var(--ink-faint); margin: 0 auto; line-height: 1.6; max-width: 340px; }
+.feed-empty .action-btn {
+  margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 9px 16px; font-size: 12.5px; font-weight: 600; color: var(--signal); transition: border-color 0.15s ease;
+}
+.feed-empty .action-btn:hover { border-color: var(--signal); }
+
+/* API'ye ulaşılamıyor uyarısı (feed'in üstünde, amber) */
+.fallback-notice {
+  display: flex; align-items: center; gap: 10px; background: var(--alert-soft); color: var(--alert);
+  border: 1px solid color-mix(in srgb, var(--alert) 35%, transparent); border-radius: var(--radius-md);
+  padding: 11px 14px; margin-bottom: 12px; font-size: 12.5px; font-weight: 600; line-height: 1.5;
+}
+.fallback-notice .material-symbols-outlined { font-size: 18px; flex-shrink: 0; }
+.fallback-notice button {
+  margin-left: auto; flex-shrink: 0; background: var(--alert); color: #fff; border: none;
+  border-radius: var(--radius-sm); padding: 6px 12px; font-size: 11.5px; font-weight: 700;
+}
+
+/* dar ekran kenar durumları: klavye ipucu ve üst "Giriş Yap" gizlenir (alt bar zaten var) */
+@media (max-width: 700px) { .kbd { display: none; } }
+@media (max-width: 560px) { #loginTriggerBtn { display: none !important; } }
+
+/* hareket azaltma tercihi olan kullanıcıya saygı */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .radar-sweep, .live-pulse::after, .sk { animation: none; }
+  .feed-row { opacity: 1; transform: none; }
+  .drawer-overlay.open .drawer-body > * { animation: none; }
+  .drawer-panel, .sheet-panel, .modal-card, .dropdown-panel, .pulse-banner { transition-duration: 0.01ms; }
+}
 </style>
 </head>
 <body>
@@ -573,11 +653,13 @@ body { padding-bottom: 58px; }
             </div>
           </div>
 
-          <div class="row-feed" id="rowFeed" aria-live="polite" aria-atomic="false"></div>
-          <div id="feedEmpty" class="feed-empty" style="display:none;">
-            <span class="material-symbols-outlined">satellite_alt</span>
-            <p data-i18n="feed_empty">Bu kategoride sinyal bulunamadı.</p>
+          <div class="fallback-notice" id="fallbackNotice" style="display:none;" role="status">
+            <span class="material-symbols-outlined">cloud_off</span>
+            <span id="fallbackNoticeText" data-i18n="fallback_notice">API'ye şu an ulaşılamıyor — aşağıda gerçek olmayan örnek veriler gösteriliyor.</span>
+            <button type="button" id="fallbackRetryBtn" data-i18n="retry_btn">Tekrar Dene</button>
           </div>
+          <div class="row-feed" id="rowFeed" aria-live="polite" aria-atomic="false"></div>
+          <div id="feedEmpty" class="feed-empty" style="display:none;"></div>
           <div class="loader-row" id="loaderRow" style="display:none;"><span class="spin"></span><span data-i18n="loading_more">Daha fazla taranıyor...</span></div>
           <div id="scrollSentinel"></div>
         </div>
@@ -667,7 +749,7 @@ body { padding-bottom: 58px; }
 
 <!-- ============================================================ DETAY PANELİ ============================================================ -->
 <div class="drawer-overlay" id="detailDrawer">
-  <div class="drawer-panel">
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Sinyal Detayı">
     <div class="drawer-head">
       <span data-i18n="drawer_eyebrow">Sinyal Detayı</span>
       <button class="drawer-close" id="drawerCloseBtn" aria-label="Kapat"><span class="material-symbols-outlined">close</span></button>
@@ -678,7 +760,7 @@ body { padding-bottom: 58px; }
 
 <!-- ============================================================ HAKKIMIZDA / METODOLOJİ MODALI ============================================================ -->
 <div class="modal-overlay" id="infoModal">
-  <div class="modal-card" style="max-width:460px;">
+  <div class="modal-card" style="max-width:460px;" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
     <button class="modal-close" id="infoModalClose"><span class="material-symbols-outlined">close</span></button>
     <h2 id="infoModalTitle" class="serif">Hakkımızda</h2>
     <div id="infoModalBody" style="font-size:13.5px;line-height:1.7;color:var(--ink-muted);"></div>
@@ -687,7 +769,7 @@ body { padding-bottom: 58px; }
 
 <!-- ============================================================ AUTH MODAL ============================================================ -->
 <div class="modal-overlay" id="authModal">
-  <div class="modal-card">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button class="modal-close" id="authModalClose"><span class="material-symbols-outlined">close</span></button>
     <div class="modal-tabs">
       <button type="button" class="active" data-tab="login" data-i18n="tab_login">Giriş Yap</button>
@@ -726,7 +808,7 @@ const INFO_CONTENT = {
     about: {
       title: "Hakkımızda",
       body: `<p>StartupRadar, Türkiye ve global girişimcilik ekosistemindeki güncel fon çağrılarını, yatırım fırsatlarını, kuluçka programlarını ve ekosistem haberlerini <b>tek bir panelde</b> toplayan bağımsız bir tarama aracıdır.</p>
-      <p>Bir üniversite girişimcilik merkezi stajı kapsamında geliştirilmiştir. Şu an <b>7 kaynağı</b> otomatik olarak tarıyoruz: TÜBİTAK, KOSGEB, Ufuk Avrupa, Yatırım Destek Ofisi, TRAngels, İTÜ Çekirdek ve Webrazzi.</p>
+      <p>Bir üniversite girişimcilik merkezi stajı kapsamında geliştirilmiştir. Şu an <b>17 kaynağı</b> otomatik olarak tarıyoruz: TÜBİTAK, KOSGEB, Ufuk Avrupa, Yatırım Destek Ofisi, TRAngels, İTÜ Çekirdek, Webrazzi, MEVKA, Konya Sanayi Odası, Konya Ticaret Odası, Bilkent Cyberpark, Konya Teknokent, ATAP, Uludağ Teknopark, Bursa Teknopark, Divizyon ve Konya Büyükşehir Belediyesi.</p>
       <p>StartupRadar bir <b>haber/duyuru toplayıcısıdır</b> — burada gördüğün hiçbir içeriğin sahibi değiliz, sadece kaynağından tarayıp listeliyoruz. Başvuru, güncel koşullar ve resmi bilgi için her zaman orijinal kaynağa gitmelisin.</p>`
     },
     method: {
@@ -741,7 +823,7 @@ const INFO_CONTENT = {
     about: {
       title: "About",
       body: `<p>StartupRadar is an independent scanning tool that aggregates current funding calls, investment opportunities, incubation programs and ecosystem news from Turkey's and the world's entrepreneurship landscape — in <b>one panel</b>.</p>
-      <p>Built as part of a university entrepreneurship center internship. We currently scan <b>7 sources</b> automatically: TÜBİTAK, KOSGEB, Horizon Europe (TR office), Investment Support Office, TRAngels, İTÜ Çekirdek and Webrazzi.</p>
+      <p>Built as part of a university entrepreneurship center internship. We currently scan <b>17 sources</b> automatically: TÜBİTAK, KOSGEB, Horizon Europe (TR office), Investment Support Office, TRAngels, İTÜ Çekirdek, Webrazzi, MEVKA, Konya Chamber of Industry, Konya Chamber of Commerce, Bilkent Cyberpark, Konya Teknokent, ATAP, Uludağ Teknopark, Bursa Teknopark, Divizyon and Konya Metropolitan Municipality.</p>
       <p>StartupRadar is a <b>news/announcement aggregator</b> — we do not own any content shown here, we only scan and list it from its source. Always visit the original source for applications, current terms and official information.</p>`
     },
     method: {
@@ -809,6 +891,11 @@ const I18N = {
     drawer_note: "StartupRadar bu içeriği barındırmaz, yalnızca kaynağından tarar. Tam metin ve başvuru için orijinal siteye gitmelisin.",
     skip_link: "İçeriğe geç",
     feed_empty: "Bu kategoride sinyal bulunamadı.", loading_more: "Daha fazla taranıyor...",
+    feed_empty_search: "Aramanla eşleşen sinyal yok.", feed_empty_search_hint: "Farklı bir kelime dene veya aramayı temizle.",
+    feed_empty_fav: "Henüz favori sinyalin yok.", feed_empty_fav_hint: "Bir satırın sonundaki yıldıza tıklayarak fırsatları buraya kaydedebilirsin.",
+    clear_search: "Aramayı Temizle", browse_all: "Tüm Sinyallere Dön",
+    fallback_notice: "API'ye şu an ulaşılamıyor — aşağıda gerçek olmayan örnek veriler gösteriliyor.",
+    retry_btn: "Tekrar Dene", auth_name_required: "Kayıt olmak için ad soyad gerekli.",
     side_scan_status: "Tarama Durumu", side_total: "Toplam Sinyal", side_today: "Bugün Eklenen", side_saved: "Kaydedilen",
     side_sources: "Kaynak Dağılımı",
     footer_desc: "Türkiye ve global girişimcilik ekosistemindeki fon, etkinlik ve haber sinyallerini otomatik olarak tarayıp tek panelde toplar.",
@@ -842,6 +929,11 @@ const I18N = {
     drawer_note: "StartupRadar does not host this content, it only scans it from the source. Visit the original site for the full text and application.",
     skip_link: "Skip to content",
     feed_empty: "No signals found in this category.", loading_more: "Scanning for more...",
+    feed_empty_search: "No signals match your search.", feed_empty_search_hint: "Try a different keyword or clear the search.",
+    feed_empty_fav: "No favorite signals yet.", feed_empty_fav_hint: "Click the star at the end of any row to save opportunities here.",
+    clear_search: "Clear Search", browse_all: "Back to All Signals",
+    fallback_notice: "API is currently unreachable — the data below is sample data, not live.",
+    retry_btn: "Retry", auth_name_required: "Full name is required to sign up.",
     side_scan_status: "Scan Status", side_total: "Total Signals", side_today: "Added Today", side_saved: "Saved",
     side_sources: "Source Distribution",
     footer_desc: "Automatically scans and aggregates funding, event and news signals from Turkey's and the world's entrepreneurship ecosystem.",
@@ -917,12 +1009,19 @@ let currentUser = null;
 let favorites = new Set(); // giriş yapılınca gerçek verilerle doldurulur (Link listesi)
 let notifications = [];
 
-function openAuthModal(tab) { document.getElementById("authModal").classList.add("open"); document.getElementById("authErrorBox").style.display = "none"; switchAuthTab(tab || "login"); }
+function openAuthModal(tab) {
+  document.getElementById("authModal").classList.add("open");
+  document.getElementById("authErrorBox").style.display = "none";
+  switchAuthTab(tab || "login");
+  // klavye kullanıcısı için odağı ilk anlamlı alana taşı
+  setTimeout(() => document.getElementById(tab === "register" ? "nameInput" : "emailInput").focus(), 60);
+}
 function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
 function switchAuthTab(tab) {
   const dict = I18N[currentLang];
   document.querySelectorAll(".modal-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   document.getElementById("nameField").style.display = tab === "register" ? "block" : "none";
+  document.getElementById("nameInput").required = tab === "register";
   document.getElementById("authTitle").textContent = tab === "register" ? dict.auth_title_register : dict.auth_title_login;
   document.getElementById("authSub").textContent = tab === "register" ? dict.auth_sub_register : dict.auth_sub_login;
   document.getElementById("authSubmitBtn").textContent = tab === "register" ? dict.auth_submit_register : dict.auth_submit_login;
@@ -941,6 +1040,57 @@ function showAuthError(msg) {
   box.style.display = "block";
 }
 
+/* Backend'den gelen hata detayını okunabilir metne çevirir.
+   FastAPI'nin "detail" alanı iki biçimde gelebilir:
+   - düz metin  → "Email veya şifre hatalı."
+   - doğrulama hatalarında nesne dizisi → [{loc:["body","Email"], msg:"...", type:"..."}]
+   İkinci biçim doğrudan ekrana yazdırılırsa "[object Object]" görünür;
+   bu fonksiyon her iki biçimi de düzgün cümleye çevirir. */
+const API_FIELD_LABELS = {
+  tr: { Username: "Ad Soyad", Email: "E-posta", Password: "Parola", PlatformDataID: "İçerik" },
+  en: { Username: "Full Name", Email: "Email", Password: "Password", PlatformDataID: "Content" },
+};
+const API_ERROR_TEXT = {
+  tr: {
+    missing: "alanı zorunlu.",
+    email: "geçerli bir e-posta adresi olmalı.",
+    generic: "alanı geçersiz.",
+    fallback: "İşlem başarısız oldu, bilgilerini kontrol edip tekrar dene.",
+  },
+  en: {
+    missing: "is required.",
+    email: "must be a valid email address.",
+    generic: "is invalid.",
+    fallback: "Request failed, check your details and try again.",
+  },
+};
+function formatApiError(detail) {
+  const labels = API_FIELD_LABELS[currentLang];
+  const texts = API_ERROR_TEXT[currentLang];
+  if (!detail) return texts.fallback;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    const msgs = detail.map((err) => {
+      if (typeof err === "string") return err;
+      const rawField = Array.isArray(err.loc) ? err.loc[err.loc.length - 1] : "";
+      const field = labels[rawField] || rawField || "";
+      const type = err.type || "";
+      if (type.includes("missing")) return (field + " " + texts.missing).trim();
+      if (type.includes("email") || (err.msg || "").toLowerCase().includes("email")) return (field + " " + texts.email).trim();
+      if (field && err.msg) return field + ": " + err.msg;
+      return err.msg || (field + " " + texts.generic).trim();
+    }).filter(Boolean);
+    return msgs.length ? msgs.join(" ") : texts.fallback;
+  }
+  if (typeof detail === "object") return detail.msg || detail.message || texts.fallback;
+  return texts.fallback;
+}
+
+/* fetch cevabını güvenli şekilde JSON'a çevirir (gövde JSON değilse null döner) */
+async function safeJson(res) {
+  try { return await res.json(); } catch (e) { return null; }
+}
+
 document.getElementById("authForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const mode = e.target.dataset.mode || "login";
@@ -950,22 +1100,35 @@ document.getElementById("authForm").addEventListener("submit", async (e) => {
   const submitBtn = document.getElementById("authSubmitBtn");
   const dict = I18N[currentLang];
 
+  if (mode === "register" && !nameInput) { showAuthError(dict.auth_name_required); return; }
+
   submitBtn.disabled = true;
   submitBtn.textContent = currentLang === "tr" ? "Lütfen bekle..." : "Please wait...";
 
   try {
-    const url = mode === "register" ? AUTH_ENDPOINT.register : AUTH_ENDPOINT.login;
-    const body = mode === "register" ? { name: nameInput, email, password } : { email, password };
-    const res = await fetch(url, {
+    // DİKKAT: Backend alan adları büyük harfle başlıyor (Username/Email/Password).
+    // /docs'taki şemanın birebir karşılığı — küçük harf gönderilirse 422 döner.
+    if (mode === "register") {
+      const regRes = await fetch(AUTH_ENDPOINT.register, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ Username: nameInput, Email: email, Password: password }),
+      });
+      const regData = await safeJson(regRes);
+      if (!regRes.ok) throw new Error(formatApiError(regData && regData.detail));
+      // Kayıt ucu token döndürmüyor; kullanıcıyı bekletmemek için hemen giriş yapıyoruz.
+    }
+
+    const res = await fetch(AUTH_ENDPOINT.login, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ Email: email, Password: password }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "İşlem başarısız oldu.");
+    const data = await safeJson(res);
+    if (!res.ok || !data || !data.token) throw new Error(formatApiError(data && data.detail));
 
     saveToken(data.token);
-    currentUser = { name: data.name, email: data.email };
+    currentUser = { name: data.username, email: email };
     closeAuthModal();
     document.getElementById("authForm").reset();
     await afterLoginSetup();
@@ -983,16 +1146,30 @@ async function afterLoginSetup() {
   applyFilters();
 }
 
+/* Favoriler arayüzde Link ile takip ediliyor (satırlar Link üzerinden eşleşiyor)
+   ama backend favori ekleme/silme için kaydın sayısal ID'sini istiyor.
+   Bu harita Link → ID çevirisini tutar. */
+let favoriteIdByLink = new Map();
+
 async function fetchMyFavorites() {
-  if (!authToken) { favorites = new Set(); return; }
+  if (!authToken) { favorites = new Set(); favoriteIdByLink = new Map(); return; }
   try {
     const res = await fetch(FAVORITES_ENDPOINT, { headers: authHeaders() });
     if (!res.ok) { if (res.status === 401) { clearToken(); currentUser = null; } return; }
     const items = await res.json();
     favorites = new Set(items.map((it) => it.Link));
+    favoriteIdByLink = new Map(items.map((it) => [it.Link, it.ID]));
   } catch (err) {
     console.warn("[StartupRadar] Favoriler alınamadı:", err);
   }
+}
+
+/* Bir Link'in backend'deki kayıt ID'sini bulur (önce favori listesinden,
+   yoksa ekrandaki veriden). Bulunamazsa null döner (örnek veride ID yoktur). */
+function platformDataIdForLink(link) {
+  if (favoriteIdByLink.has(link)) return favoriteIdByLink.get(link);
+  const item = ALL_ITEMS.find((it) => it.Link === link);
+  return item && item.ID != null ? item.ID : null;
 }
 
 /* Sayfa açılışında, daha önce kaydedilmiş bir token varsa otomatik giriş dene */
@@ -1004,7 +1181,7 @@ async function tryRestoreSession() {
     const res = await fetch(AUTH_ENDPOINT.me, { headers: authHeaders() });
     if (!res.ok) { clearToken(); return; }
     const data = await res.json();
-    currentUser = { name: data.name, email: data.email };
+    currentUser = { name: data.username, email: data.email }; // backend alanı "username"
     await fetchMyFavorites();
   } catch (err) {
     clearToken();
@@ -1061,23 +1238,35 @@ async function toggleFavorite(link, btnEl) {
   // Önce arayüzü anında güncelle (kullanıcı beklemesin), sonra sunucuya gönder.
   // Sunucu hata dönerse geri alıyoruz (optimistic update + rollback).
   if (wasActive) { favorites.delete(link); } else { favorites.add(link); }
-  if (btnEl) btnEl.classList.toggle("active", favorites.has(link));
+  if (btnEl) { btnEl.classList.toggle("active", favorites.has(link)); btnEl.setAttribute("aria-pressed", favorites.has(link)); }
   if (activeCategory === "favorites") applyFilters();
   renderProfileArea();
   updateTabCounts();
 
   try {
-    const res = await fetch(FAVORITES_ENDPOINT, {
-      method: wasActive ? "DELETE" : "POST",
-      headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
-      body: JSON.stringify({ link }),
-    });
+    // Backend Link değil sayısal kayıt ID'si bekliyor:
+    // ekleme  → POST /favorites/        gövde: { PlatformDataID: <id> }
+    // silme   → DELETE /favorites/<id>  gövdesiz
+    const dataId = platformDataIdForLink(link);
+    if (dataId == null) throw new Error("Kayıt ID'si bulunamadı (örnek veride favori kaydedilemez).");
+
+    let res;
+    if (wasActive) {
+      res = await fetch(FAVORITES_ENDPOINT + dataId, { method: "DELETE", headers: authHeaders() });
+    } else {
+      res = await fetch(FAVORITES_ENDPOINT, {
+        method: "POST",
+        headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+        body: JSON.stringify({ PlatformDataID: dataId }),
+      });
+    }
     if (!res.ok) throw new Error("Favori isteği başarısız: " + res.status);
+    if (wasActive) { favoriteIdByLink.delete(link); } else { favoriteIdByLink.set(link, dataId); }
   } catch (err) {
     console.warn("[StartupRadar] Favori sunucuya kaydedilemedi, geri alınıyor:", err);
     // Rollback — sunucuya kaydedilmediyse yerel görünümü de eski haline getir
     if (wasActive) { favorites.add(link); } else { favorites.delete(link); }
-    if (btnEl) btnEl.classList.toggle("active", favorites.has(link));
+    if (btnEl) { btnEl.classList.toggle("active", favorites.has(link)); btnEl.setAttribute("aria-pressed", favorites.has(link)); }
     if (activeCategory === "favorites") applyFilters();
     renderProfileArea();
     updateTabCounts();
@@ -1226,7 +1415,11 @@ function updateLiveStatusIndicator() {
     label.textContent = dict.status_live;
     label.title = "";
   }
+  // Durum çubuğundaki minik ibare gözden kaçabilir; feed'in üstünde
+  // açık bir uyarı + "Tekrar Dene" düğmesi gösteriyoruz.
+  document.getElementById("fallbackNotice").style.display = usingFallbackData ? "flex" : "none";
 }
+document.getElementById("fallbackRetryBtn").addEventListener("click", () => loadData(true));
 
 function renderSkeletons() {
   const feed = document.getElementById("rowFeed");
@@ -1234,7 +1427,7 @@ function renderSkeletons() {
   for (let i = 0; i < 7; i++) {
     const r = document.createElement("div");
     r.className = "skel-row";
-    r.innerHTML = `<div class="sk" style="height:34px;"></div><div style="display:flex;flex-direction:column;gap:8px;"><div class="sk" style="height:10px;width:30%;"></div><div class="sk" style="height:14px;width:70%;"></div></div>`;
+    r.innerHTML = `<div class="sk" style="height:34px;"></div><div style="display:flex;flex-direction:column;gap:8px;"><div class="sk" style="height:10px;width:30%;"></div><div class="sk" style="height:14px;width:70%;"></div></div><div class="sk sk-right" style="height:20px;"></div>`;
     feed.appendChild(r);
   }
 }
@@ -1250,12 +1443,18 @@ function updateScanClock(date) {
 async function loadData(isInitial) {
   if (isInitial) renderSkeletons();
   const data = await fetchItems();
-  data.sort((a, b) => new Date(b.DataDate || b.CreatedAt || 0) - new Date(a.DataDate || a.CreatedAt || 0));
+  data.sort((a, b) => {
+    const db = parseItemDate(b), da = parseItemDate(a);
+    return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+  });
   ALL_ITEMS = data;
   knownItemCount = ALL_ITEMS.length;
   document.getElementById("sideTotalStat").textContent = ALL_ITEMS.length;
+  // Üst çubuktaki kaynak sayısı sabit yazılmıştı; artık gelen veriden sayılıyor
+  const kaynakSayisi = new Set(ALL_ITEMS.map((it) => it.Source).filter(Boolean)).size;
+  document.getElementById("statSourceCount").textContent = kaynakSayisi || "—";
   const today = new Date(); today.setHours(0,0,0,0);
-  const todayCount = ALL_ITEMS.filter((it) => { const d = new Date(it.DataDate || it.CreatedAt || 0); return d >= today; }).length;
+  const todayCount = ALL_ITEMS.filter((it) => { const d = parseItemDate(it); return d && d >= today; }).length;
   document.getElementById("sideTodayStat").textContent = todayCount;
   updateScanClock(new Date());
   updateLiveStatusIndicator();
@@ -1285,7 +1484,9 @@ setInterval(pollForNewContent, POLL_INTERVAL_MS);
 function renderSourceDistribution() {
   const counts = {};
   ALL_ITEMS.forEach((it) => { const s = (it.Source || "?").toUpperCase(); counts[s] = (counts[s] || 0) + 1; });
-  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 7);
+  // Eskiden slice(0,7) ile sadece ilk 7 kaynak gösteriliyordu — bu, ekipte
+  // "sitede 7 kaynak var" yanılgısına yol açtı. Artık HEPSİ listeleniyor.
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   const el = document.getElementById("sourceDistribution");
   el.innerHTML = sorted.map(([src, count]) => `
     <div class="mini-src">
@@ -1298,27 +1499,41 @@ function renderSourceDistribution() {
 /* ============================================================
    TARİH BİÇİMLENDİRME
    ============================================================ */
+/* Kaydın tarihini güvenli şekilde ayrıştırır.
+   DİKKAT: Kaynakların çoğu tarihi Türk formatında (GG.AA.YYYY) gönderiyor;
+   JS'in Date() kurucusu bunu AA.GG.YYYY (ABD formatı) sanıp "11.4.2026"yı
+   4 Kasım'a çeviriyordu — feed'in en üstüne gelecek tarihli hayalet kayıtlar
+   yerleşiyordu. Bu yüzden noktalı formatı elle ayrıştırıyoruz.
+   DataDate ayrıştırılamazsa CreatedAt'e düşer. */
+function parseItemDate(item) {
+  for (const raw of [item.DataDate, item.CreatedAt]) {
+    if (!raw) continue;
+    const s = String(raw).trim();
+    const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (m) {
+      const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      if (!isNaN(d.getTime())) return d;
+    }
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d;
+  }
+  return null;
+}
 function formatDate(item) {
-  const raw = item.DataDate || item.CreatedAt;
-  if (!raw) return "";
-  const d = new Date(raw);
-  if (isNaN(d.getTime())) return raw;
+  const d = parseItemDate(item);
+  if (!d) return item.DataDate || "";
   return d.toLocaleDateString(I18N[currentLang].day_locale, { day: "numeric", month: "long", year: "numeric" });
 }
 function formatDateParts(item) {
-  const raw = item.DataDate || item.CreatedAt;
-  if (!raw) return { d: "—", m: "" };
-  const d = new Date(raw);
-  if (isNaN(d.getTime())) return { d: "—", m: "" };
+  const d = parseItemDate(item);
+  if (!d) return { d: "—", m: "" };
   return { d: d.getDate(), m: I18N[currentLang].month_short[d.getMonth()] };
 }
 function escapeHtml(str) { const div = document.createElement("div"); div.textContent = str; return div.innerHTML; }
 
 function getUrgencyBadge(item, dict) {
-  const raw = item.DataDate || item.CreatedAt;
-  if (!raw) return null;
-  const d = new Date(raw);
-  if (isNaN(d.getTime())) return null;
+  const d = parseItemDate(item);
+  if (!d) return null;
   const diffDays = Math.floor((Date.now() - d.getTime()) / 86400000);
   if (diffDays < 0) return null;
   if (diffDays <= 2) return { cls: "signal-new", label: dict.badge_new };
@@ -1353,20 +1568,26 @@ function openDetailDrawer(item) {
     </div>
     <div class="drawer-actions">
       <a class="primary" href="${targetLink}" target="_blank" rel="noopener noreferrer">${dict.devamini_oku}<span class="material-symbols-outlined" style="font-size:17px;">arrow_outward</span></a>
-      <button class="secondary ${isFav ? "active" : ""}" id="drawerFavBtn" aria-label="Favorile"><span class="material-symbols-outlined">star</span></button>
+      <button class="secondary ${isFav ? "active" : ""}" id="drawerFavBtn" aria-label="Favorile" aria-pressed="${isFav}"><span class="material-symbols-outlined">star</span></button>
     </div>
     <div class="drawer-note"><span class="material-symbols-outlined">info</span><span>${dict.drawer_note}</span></div>
   `;
   document.getElementById("drawerFavBtn").addEventListener("click", (e) => {
     toggleFavorite(item.Link, null);
     e.currentTarget.classList.toggle("active", favorites.has(item.Link));
+    e.currentTarget.setAttribute("aria-pressed", favorites.has(item.Link));
   });
   document.getElementById("detailDrawer").classList.add("open");
 }
 function closeDetailDrawer() { document.getElementById("detailDrawer").classList.remove("open"); }
 document.getElementById("drawerCloseBtn").addEventListener("click", closeDetailDrawer);
 document.getElementById("detailDrawer").addEventListener("click", (e) => { if (e.target.id === "detailDrawer") closeDetailDrawer(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDetailDrawer(); closeCategorySheet(); } });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeDetailDrawer(); closeCategorySheet(); closeAuthModal();
+    document.getElementById("infoModal").classList.remove("open");
+  }
+});
 
 /* ============================================================
    BUGÜNÜN BRİFİNGİ (öne çıkan 3 kayıt — asimetrik blok)
@@ -1496,7 +1717,7 @@ function buildRow(item, indexInPage) {
     </div>
     <div class="row-right">
       <span class="row-tag" style="background:${style.color}18;color:${style.color};">${catLabel.toUpperCase()}</span>
-      <button class="row-star ${isFav ? "active" : ""}" aria-label="Favorile" type="button"><span class="material-symbols-outlined">star</span></button>
+      <button class="row-star ${isFav ? "active" : ""}" aria-label="Favorile" aria-pressed="${isFav}" type="button"><span class="material-symbols-outlined">star</span></button>
       <span class="material-symbols-outlined row-arrow">arrow_outward</span>
     </div>
   `;
@@ -1514,9 +1735,35 @@ function renderNextPage() {
     requestAnimationFrame(() => rowObserver.observe(el));
   });
   renderedCount += nextSlice.length;
-  document.getElementById("feedEmpty").style.display = FILTERED_ITEMS.length === 0 ? "block" : "none";
+  renderEmptyState();
   document.getElementById("loaderRow").style.display = "none";
   isLoadingMore = false;
+}
+
+/* Boş durum artık bağlama göre konuşuyor: arama mı boş döndü, favoriler mi
+   boş, yoksa kategori mi — her biri için doğru mesaj ve doğru eylem. */
+function renderEmptyState() {
+  const box = document.getElementById("feedEmpty");
+  if (FILTERED_ITEMS.length !== 0) { box.style.display = "none"; return; }
+  const dict = I18N[currentLang];
+  let icon = "satellite_alt", title = dict.feed_empty, hint = "", actionKey = null;
+  if (searchQuery) {
+    icon = "search_off"; title = dict.feed_empty_search; hint = dict.feed_empty_search_hint; actionKey = "clear_search";
+  } else if (activeCategory === "favorites") {
+    icon = "star"; title = dict.feed_empty_fav; hint = dict.feed_empty_fav_hint; actionKey = "browse_all";
+  }
+  box.innerHTML = `
+    <span class="material-symbols-outlined">${icon}</span>
+    <p class="t">${title}</p>
+    ${hint ? `<p class="h">${hint}</p>` : ""}
+    ${actionKey ? `<button type="button" class="action-btn" id="emptyActionBtn">${dict[actionKey]}</button>` : ""}
+  `;
+  box.style.display = "block";
+  const btn = document.getElementById("emptyActionBtn");
+  if (btn) btn.addEventListener("click", () => {
+    if (actionKey === "clear_search") document.getElementById("searchClearBtn").click();
+    else selectCategory("all");
+  });
 }
 function maybeLoadMore() {
   if (isLoadingMore || renderedCount >= FILTERED_ITEMS.length) return;
